@@ -1,6 +1,6 @@
 /**
- * 2.5 Copy Paste — KEEP COUNT!
- * Three Ottos are authorised and wear a badge. Unauthorised copies keep popping out of them
+ * 2.5 Copy Paste — DELETE THE COPIES!
+ * Three Ottos are authorised: a green band round the body and a lanyard badge. Unauthorised copies keep popping out of them
  * (and, from tier 2, out of each other). Tap the copies to delete them so exactly three are
  * running when the fuse ends. Tapping a badged Otto costs you: it fumbles and another copy
  * slips out. Twelve running at once and the town is out of room.
@@ -10,15 +10,15 @@ import {
   C, Spring, Timeline, clamp, drawOtto, drawSprite, drawTab, ease, exclaim, lerp, paperRect, phase, text,
   type G, type TabExpression,
 } from '../kit';
+import { backing, ottoRadius } from '../kit/act2';
 import { idle, tap, wait, waitUntil, type BotScript } from './bot';
 import { tierValue, type Microgame, type MicrogameContext, type MicrogameDef, type Outcome } from './types';
 
 const ALLOWED = 3;
 const MAX_RUNNING = 12;
-const R = 50;
 const AREA = { x0: 210, x1: 1190, y0: 236, y1: 560 };
 const GROUND = 648;
-const MARGO = { x: 96, y: GROUND };
+const MARGO = { x: 104, y: GROUND };
 const SIGN = { x: 640, y: 138 };
 
 interface Bot {
@@ -48,6 +48,10 @@ interface Bot {
 function create(ctx: MicrogameContext): Microgame {
   const { rng, tier } = ctx;
   const D = ctx.duration;
+  const rm = ctx.reducedMotion;
+  // Otto's size tracks the capability meter (a crowd of copies can't be room-sized, so v3 is
+  // only a little bigger here)
+  const R = ottoRadius(ctx.ottoVersion, [48, 58, 64]);
   const k = clamp(D / 6, 0.4, 1);
   const react = Math.max(0.7, 0.2 * D);
   const span = D - react;
@@ -57,7 +61,7 @@ function create(ctx: MicrogameContext): Microgame {
     [0.06, 0.2, 0.36, 0.52, 0.68, 0.84],
   ]);
   const schedule = fractions.map((f) => 0.15 * k + f * (span - 0.15 * k));
-  const replicateAfter = tier === 1 ? Infinity : (tier === 2 ? 1.5 : 1.15) * Math.max(0.7, k);
+  const replicateAfter = tier === 1 ? Infinity : (tier === 2 ? 1.9 : 1.25) * Math.max(0.7, k);
   const flicker = tier === 3;
   const SHIVER = 0.28 * Math.max(0.6, k);
 
@@ -88,6 +92,7 @@ function create(ctx: MicrogameContext): Microgame {
   let gag: Timeline | null = null;
   let floodRate = 0, floodClock = 0;
   let rowDone = false;
+  let revealAt = 0; // lose gag: when the RUNNING count hit 64
 
   const queueCopy = (parent: Bot, delay = SHIVER) => {
     parent.shiver = ctx.time;
@@ -255,12 +260,14 @@ function create(ctx: MicrogameContext): Microgame {
       // lose gag: everything copies itself until the screen is full
       if (floodRate > 0) {
         floodClock += dt;
-        while (floodClock > 0.14) {
-          floodClock -= 0.14;
+        const stepT = rm ? 0.2 : 0.14;
+        while (floodClock > stepT) {
+          floodClock -= stepT;
           const alive = running();
           const n = Math.min(alive.length, 64 - alive.length);
           for (let i = 0; i < n; i++) spawnFrom(alive[i], i > 0);
           if (n > 0) ctx.sfx('pop', { pitch: 1 + Math.min(1.2, alive.length / 30) });
+          if (alive.length + n >= 64 && !revealAt) { revealAt = ctx.gagTime; }
         }
       }
 
@@ -372,9 +379,11 @@ function create(ctx: MicrogameContext): Microgame {
       const n = running().length;
       const over = n > ALLOWED;
 
+      // calm the busy town behind the crowd
+      backing(g, 150, 200, 1080, 440, { alpha: 0.4, radius: 40 });
       // Margo, who signed off on three
       drawTab(g, {
-        x: MARGO.x, y: MARGO.y, size: 84, colour: 'coral', expression: margoExpr, t, seed: 2, arms: margoArms,
+        x: MARGO.x, y: MARGO.y, size: 112, colour: 'coral', expression: margoExpr, t, seed: 2, arms: margoArms,
         lookAt: n ? posOf(running()[n - 1]) : null, lift: -Math.min(0, margoLift.value),
       });
 
@@ -404,10 +413,14 @@ function create(ctx: MicrogameContext): Microgame {
           ground: b.removing >= 0 ? null : GROUND, lookAt: b.authorised ? null : { x: p.x + b.vx, y: p.y + 40 },
           antennaSway: b.shiver >= 0 ? Math.sin(t * 40) * 0.3 : 0,
         });
-        if (badgeOn(b)) {
+        if (b.authorised) {
+          // authorised: a green band round the body and a lanyard with a big tick badge, so they
+          // read at a glance even while drifting (shape + colour). At tier 3 the badge card
+          // flips to its blank back now and then; the band stays.
           const flashing = t - b.flash < 0.5;
-          const bs = flashing ? 1 + 0.25 * Math.sin((t - b.flash) * 30) : 1;
-          if (!drawSprite(g, 'prop-badge', p.x + rr * 0.36, p.y + rr * 0.52, { w: rr * 0.82 * bs })) badgeFallback(g, p.x + rr * 0.36, p.y + rr * 0.52, rr * 0.4 * bs);
+          const bs = flashing && !rm ? 1 + 0.2 * Math.sin((t - b.flash) * 20) : 1;
+          drawBand(g, p.x, p.y, rr);
+          drawLanyard(g, p.x, p.y, rr * bs, badgeOn(b));
           if (flashing) exclaim(g, p.x + rr * 0.9, p.y - rr * 1.2, '!', ease.backOut(phase(t, b.flash, 0.15)));
         }
         if (keyboard && ctx.phase === 'play' && b.id === selected && b.removing < 0) {
@@ -454,6 +467,22 @@ function create(ctx: MicrogameContext): Microgame {
       g.restore();
       text(g, n === ALLOWED ? '=' : '≠', 0, 2, { size: 54, colour: n === ALLOWED ? C.greenDeep : C.red, outline: C.white, outlineWidth: 8 });
       g.restore();
+
+      // lose gag: the count lands. A big "64 RUNNING / 3 ALLOWED" card slams into the middle.
+      if (ctx.outcome === 'lose' && revealAt > 0) {
+        const p = ease.backOut(clamp((ctx.gagTime - revealAt) / 0.22));
+        g.save();
+        g.fillStyle = `rgba(27,33,64,${0.35 * clamp((ctx.gagTime - revealAt) / 0.2)})`;
+        g.fillRect(0, 0, 1280, 720);
+        g.translate(640, 380);
+        g.rotate(-0.04);
+        g.scale(p, p);
+        paperRect(g, -250, -150, 500, 300, { fill: C.white, radius: 24, lineWidth: 6, lift: 10, seed: 64 });
+        text(g, 'RUNNING', 0, -100, { size: 40, colour: C.navy });
+        text(g, String(Math.min(64, n)), 0, 10, { size: 150, colour: C.red, outline: C.navy, outlineWidth: 6 });
+        text(g, 'ALLOWED: 3', 0, 112, { size: 36, colour: C.greenDeep });
+        g.restore();
+      }
     },
 
     bot(outcome): BotScript {
@@ -476,6 +505,53 @@ function create(ctx: MicrogameContext): Microgame {
       })();
     },
   };
+}
+
+/** The authorised band: a green stripe round the lower body, clipped to the sphere. */
+function drawBand(g: G, x: number, y: number, r: number) {
+  g.save();
+  g.beginPath();
+  g.arc(x, y, r - 1, 0, Math.PI * 2);
+  g.clip();
+  g.fillStyle = C.greenDeep;
+  g.fillRect(x - r, y + r * 0.4, r * 2, r * 0.36);
+  g.strokeStyle = C.navy;
+  g.lineWidth = Math.max(2, r * 0.06);
+  g.beginPath();
+  g.moveTo(x - r, y + r * 0.4);
+  g.lineTo(x + r, y + r * 0.4);
+  g.moveTo(x - r, y + r * 0.76);
+  g.lineTo(x + r, y + r * 0.76);
+  g.stroke();
+  g.restore();
+}
+
+/** A lanyard from the shoulders to a big tick badge on the chest (blank back when flipped). */
+function drawLanyard(g: G, x: number, y: number, r: number, front: boolean) {
+  const bx = x + r * 0.1, by = y + r * 1.02;
+  g.save();
+  g.strokeStyle = C.greenDeep;
+  g.lineWidth = Math.max(3, r * 0.08);
+  g.lineCap = 'round';
+  g.beginPath();
+  g.strokeStyle = C.navy;
+  g.moveTo(x - r * 0.45, y + r * 0.5);
+  g.lineTo(bx, by - r * 0.3);
+  g.lineTo(x + r * 0.6, y + r * 0.5);
+  g.stroke();
+  const w = r * 0.9, h = r * 0.72;
+  paperRect(g, bx - w / 2, by - h / 2, w, h, { fill: front ? C.white : C.greyLight, radius: r * 0.12, lineWidth: Math.max(2.5, r * 0.06), lift: 2, shadow: 0, grain: false, sheen: false });
+  if (front) {
+    g.strokeStyle = C.greenDeep;
+    g.lineWidth = Math.max(4, r * 0.11);
+    g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(bx - w * 0.26, by);
+    g.lineTo(bx - w * 0.06, by + h * 0.24);
+    g.lineTo(bx + w * 0.28, by - h * 0.24);
+    g.stroke();
+  }
+  g.restore();
 }
 
 /** Code version of `prop-badge`: a mint disc with a navy tick. */
@@ -504,11 +580,11 @@ export const copypaste: MicrogameDef = {
     id: 'copypaste',
     number: '2.5',
     title: 'Copy Paste',
-    verb: 'KEEP COUNT!',
+    verb: 'DELETE THE COPIES!',
     act: 2,
-    stamp: "Know what's running",
-    lesson: 'Software can be copied in seconds. Keeping track of how many are running, and where, is part of staying in control.',
-    sources: ['SEQ-WIN'],
+    stamp: 'Know what’s running',
+    lesson: 'Software can be copied as easily as a file. Keeping track of how many are running, and where, is part of staying in control.',
+    sources: ['SEQ-LIMIT', 'SEQ-WIN'], // TODO(merge): A4A-EXFIL
     timeoutOutcome: 'lose',
     gagSeconds: 1.8,
     input: ['tap'],

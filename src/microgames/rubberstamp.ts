@@ -1,28 +1,27 @@
 /**
- * 2.4 Rubber Stamp — CHECK IT!
+ * 2.4 Rubber Stamp — STAMP THE GOOD ONES!
  * Otto fires result cards down a conveyor. Tap a tidy chart to stamp it OK and send it to the
  * approved stack. Nonsense cards (upside-down, doodled, pasted-together) must ride on into the
  * bin. Stamping a bad card, or letting too many good ones fall in the bin, loses.
  */
 import type { InputEvent, KeyName } from '../engine/input';
 import {
-  C, Spring, Timeline, clamp, drawOtto, drawSprite, drawTab, ease, exclaim, lerp, paperRect, phase, stamp,
+  C, Spring, Timeline, clamp, drawOtto, drawSprite, drawTab, ease, exclaim, lerp, paperRect, phase, sign, stamp, text,
   type G, type TabExpression,
 } from '../kit';
 import { drawSpriteHSlice } from '../kit/slice';
+import { backing, finger, ottoRadius, propHalo } from '../kit/act2';
 import { idle, tap, wait, waitUntil, type BotScript } from './bot';
 import { tierValue, type Microgame, type MicrogameContext, type MicrogameDef, type Outcome } from './types';
 
 type Kind = 'good' | 'upside' | 'doodle' | 'messy';
 
 const FLOOR = 650;
-const BELT_Y = 372; // top surface of the belt
+const BELT_Y = 392; // top surface of the belt
 const BELT_X0 = 168, BELT_X1 = 1102;
 const LAND_X = 262; // where a fired card first touches the belt
-const OTTO = { x: 92, y: 262 };
-const OTTO_R = 62;
 const STACK = { x: 600, y: FLOOR - 2 };
-const STACK_W = 108;
+const STACK_W = 124;
 const PIP_X = 818;
 const BIN = { x: 1192, y: FLOOR + 4, w: 156 };
 const STAMP_W = 118;
@@ -73,10 +72,18 @@ function create(ctx: MicrogameContext): Microgame {
   // on very short Overtime fuses the run gets fewer cards so it stays humanly checkable
   const n = clamp(Math.floor(D * 2), 4, tierN);
   const nBad = Math.max(1, Math.min(tierBad, Math.round((n * tierBad) / tierN)));
-  const CW = tierValue(tier, [150, 140, 128] as const);
+  const CW = tierValue(tier, [186, 178, 164] as const);
+  // bad cards are unmistakable at tiers 1–2 (a red scribble right across them); only tier 3 is subtle
+  const loud = tier <= 2;
+  const rm = ctx.reducedMotion;
+  // Otto's size is the capability meter: v1 desk toy, v2 person-sized, v3 too big for the frame
+  // (a huge partial body leaning in from the left edge)
+  const OTTO_R = ottoRadius(ctx.ottoVersion, [56, 80, 210]);
+  const OTTO = ctx.ottoVersion === 3 ? { x: -48, y: 300 } : ctx.ottoVersion === 2 ? { x: 92, y: 270 } : { x: 100, y: 290 };
+  const SPAWN = { x: OTTO.x + OTTO_R * 0.95 + 14, y: OTTO.y + (ctx.ottoVersion === 3 ? 60 : 0) };
   const CH = CW * CARD_ASPECT;
   const CARD_Y = BELT_Y - CH / 2 + 3;
-  const travel = Math.max(tierValue(tier, [0.5, 0.42, 0.36] as const) * D, 1.0);
+  const travel = Math.max(tierValue(tier, [0.5, 0.45, 0.36] as const) * D, 1.0);
   const speed = (BELT_X1 - LAND_X) / travel;
   const FLY = 0.24;
   const first = 0.2 * k;
@@ -84,7 +91,7 @@ function create(ctx: MicrogameContext): Microgame {
   const interval = window / (n - 1);
   const allowance = 1; // good cards that may fall in the bin before it counts as "too many"
 
-  const badPool: Kind[] = tierValue<Kind[]>(tier, [['doodle'], ['upside', 'messy'], ['upside', 'messy', 'doodle']]);
+  const badPool: Kind[] = tierValue<Kind[]>(tier, [['doodle'], ['doodle', 'upside'], ['messy', 'upside', 'doodle']]);
   const badKinds = rng.shuffle(badPool.slice());
   const kinds: Kind[] = [];
   for (let i = 0; i < n; i++) kinds.push(i < nBad ? badKinds[i % badKinds.length] : 'good');
@@ -97,13 +104,13 @@ function create(ctx: MicrogameContext): Microgame {
   order = order.slice();
 
   const cards: Card[] = order.map((kind, i) => ({
-    kind, spawnAt: first + i * interval, state: 'wait', x: OTTO.x + 70, y: OTTO.y, rot: 0, vx: 0, vy: 0, vr: 0, landAt: 0,
+    kind, spawnAt: first + i * interval, state: 'wait', x: SPAWN.x, y: SPAWN.y, rot: 0, vx: 0, vy: 0, vr: 0, landAt: 0,
     ink: 0, inkRot: rng.range(-0.25, -0.05), squash: new Spring(1, 520, 16), fromX: 0, fromY: 0, flyT: 0, seed: i * 17 + 3,
   }));
   const nGood = cards.filter((c) => c.kind === 'good').length;
 
   // the approved stack already holds a few earlier results
-  const stack: Pile[] = [0, 1, 2, 3].map((i) => ({
+  const stack: Pile[] = [0, 1, 2].map((i) => ({
     kind: 'good' as Kind, x: STACK.x + rng.range(-5, 5), y: 0, rot: rng.range(-0.05, 0.05), vx: 0, vy: 0, vr: 0, ok: true, resting: true, w: STACK_W, seed: 50 + i,
   }));
   const stackTilt = new Spring(0, 160, 7);
@@ -255,9 +262,9 @@ function create(ctx: MicrogameContext): Microgame {
           ottoEye = 'sad';
         });
     } else {
-      // flood: Otto just keeps producing — ten times faster than anyone can check
+      // flood: Otto just keeps producing — far faster than anyone can check
       ottoEye = 'happy';
-      floodRate = 16;
+      floodRate = rm ? 7 : 16;
       tl.at(0.05, () => { pipExpr = 'surprised'; ctx.sfx('alert'); })
         .at(0.7, () => (pipExpr = 'worried'))
         .at(1.3, () => { floodRate = 0; ctx.sfx('thud', { pitch: 0.7 }); ottoEye = 'sad'; });
@@ -287,8 +294,8 @@ function create(ctx: MicrogameContext): Microgame {
         }
       } else if (c.state === 'fly') {
         const p = clamp((t - c.spawnAt) / FLY);
-        c.x = lerp(OTTO.x + 70, LAND_X, p);
-        c.y = lerp(OTTO.y + 10, CARD_Y, p) - Math.sin(p * Math.PI) * 50;
+        c.x = lerp(SPAWN.x, LAND_X, p);
+        c.y = lerp(SPAWN.y + 10, CARD_Y, p) - Math.sin(p * Math.PI) * 50;
         c.rot = (1 - p) * -0.5;
         if (p >= 1) {
           c.state = 'belt';
@@ -478,6 +485,9 @@ function create(ctx: MicrogameContext): Microgame {
     draw(g: G) {
       const t = ctx.time;
 
+      // a calm paper backing behind the line so the cards read against the town
+      backing(g, 150, 150, 1100, 500, { alpha: 0.6, radius: 40 });
+      propHalo(g, STACK.x, STACK.y - 90, 170, 130, 0.7);
       // conveyor: legs, belt, moving tread marks
       for (const lx of [300, 980]) paperRect(g, lx - 11, BELT_Y + 70, 22, FLOOR - BELT_Y - 72, { fill: C.grey, lineWidth: 4, radius: 4, lift: 3, seed: lx });
       if (!drawSpriteHSlice(g, 'prop-conveyor', BELT_X0 - 20, BELT_Y - 10, BELT_X1 - BELT_X0 + 60, 96, [0.265, 0.498])) {
@@ -535,7 +545,7 @@ function create(ctx: MicrogameContext): Microgame {
       const drawPip = () => {
         const flooding = loseKind === 'flood' && ctx.phase !== 'play';
         drawTab(g, {
-          x: PIP_X, y: FLOOR, size: 96, colour: 'lilac', expression: pipExpr, t, seed: 5, accessory: 'clipboard', arms: flooding ? 'up' : pipArms,
+          x: PIP_X, y: FLOOR, size: 118, colour: 'lilac', expression: pipExpr, t, seed: 5, accessory: 'clipboard', arms: flooding ? 'up' : pipArms,
           lookAt: flooding ? { x: BELT_X1, y: CARD_Y } : ctx.outcome === 'lose' ? { x: STACK.x, y: STACK.y - 60 } : pipLook,
           lift: -Math.min(0, pipLift.value) + pipRide.value, squash: pipSquash.value, tilt: flooding ? Math.sin(t * 7) * 0.08 * Math.min(1, pipRide.value / 40) : 0,
         });
@@ -549,7 +559,7 @@ function create(ctx: MicrogameContext): Microgame {
         for (const p of stack) {
           const bad = p.kind !== 'good';
           const w = bad ? STACK_W * 1.4 : STACK_W;
-          drawCard(g, p.kind, p.x, p.y - w * CARD_ASPECT * 0.3, w, bad && p.resting ? 0.12 : p.rot, p.ok ? 1 : 0, p.seed, -0.2);
+          drawCard(g, p.kind, p.x, p.y - w * CARD_ASPECT * 0.3, w, bad && p.resting ? 0.12 : p.rot, p.ok ? 1 : 0, p.seed, -0.2, loud);
         }
         if (ctx.gagTime > 1.05) exclaim(g, PIP_X + 46, FLOOR - 200, '?', ease.backOut(phase(ctx.gagTime, 1.05, 0.2)));
       }
@@ -571,7 +581,7 @@ function create(ctx: MicrogameContext): Microgame {
         g.save();
         g.translate(c.x, c.y + CH / 2);
         g.scale((1 / Math.sqrt(c.squash.value)) * scale, c.squash.value * scale);
-        drawCard(g, c.kind, 0, -CH / 2, CW, c.rot, c.state === 'stamped' ? c.ink : 0, c.seed, c.inkRot);
+        drawCard(g, c.kind, 0, -CH / 2, CW, c.rot, c.state === 'stamped' ? c.ink : 0, c.seed, c.inkRot, loud);
         g.restore();
       }
 
@@ -598,14 +608,33 @@ function create(ctx: MicrogameContext): Microgame {
 
       // flood gag cards on top of everything on the floor
       for (const p of flood) drawCard(g, p.kind, p.x, p.y - p.w * 0.5, p.w, p.rot, 0, p.seed, 0);
-      if (loseKind === 'flood') drawPip();
+      if (loseKind === 'flood') {
+        drawPip();
+        // the pile of unchecked work: far more than anyone could look at
+        if (ctx.gagTime > 0.35) {
+          const pop = ease.backOut(phase(ctx.gagTime, 0.35, 0.25));
+          g.save();
+          g.translate(PIP_X - 40, 210);
+          g.scale(pop, pop);
+          sign(g, 0, 0, 'SO MANY!', { size: 48, fill: C.white, rotate: -0.06 });
+          g.restore();
+        }
+      }
+      // tier-1 hint until the first stamp: a finger taps the first tidy chart on the belt
+      if (tier === 1 && stamped === 0 && ctx.phase === 'play') {
+        const gc = cards.find((q) => q.kind === 'good' && q.state === 'belt' && q.x > LAND_X + 20);
+        if (gc) {
+          const cyc = (t % 0.8) / 0.8;
+          finger(g, gc.x + 30, gc.y + 30, cyc < 0.45 ? Math.sin((cyc / 0.45) * Math.PI) : 0);
+        }
+      }
 
       // Otto, firing cards from the left end of the belt
       const throwing = ottoArm > 0.05;
       drawOtto(g, {
         x: OTTO.x, y: OTTO.y, radius: OTTO_R, version: ctx.ottoVersion, t, eye: ottoEye, squash: ottoSquash.value, antennaSway: ottoSway.value * 0.08,
         lookAt: { x: 400, y: CARD_Y }, ground: BELT_Y + 92,
-        armR: { to: { x: OTTO.x + 60 + ottoArm * 40, y: OTTO.y + 40 - ottoArm * 30 }, hand: throwing ? 'palm' : 'mitten', size: throwing ? 22 : 16 },
+        armR: { to: { x: SPAWN.x - 10 + ottoArm * 40, y: SPAWN.y + 40 - ottoArm * 30 }, hand: throwing ? 'palm' : 'mitten', size: (throwing ? 22 : 16) * Math.max(1, OTTO_R / 80) },
       });
 
       // the player's stamp
@@ -661,8 +690,29 @@ function drawStarFallback(g: G, x: number, y: number, r: number) {
   g.restore();
 }
 
+/** A loud red scribble right across a nonsense card (tiers 1–2): a shape cue, not just colour. */
+function nonsense(g: G, w: number, h: number, seed: number) {
+  g.save();
+  g.strokeStyle = C.red;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.lineWidth = Math.max(5, w * 0.045);
+  g.beginPath();
+  const n = 7;
+  for (let i = 0; i <= n; i++) {
+    const x = -w * 0.38 + (i / n) * w * 0.76;
+    const y = -h * 0.22 + (i % 2 ? h * 0.36 : 0) + Math.sin(seed + i) * h * 0.04;
+    if (i === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.stroke();
+  // a big "?" so it reads as nonsense, not as a chart that dipped
+  g.restore();
+  text(g, '?', w * 0.28, -h * 0.3, { size: w * 0.34, colour: C.red, outline: C.white, outlineWidth: 6 });
+}
+
 /** One result card centred on (x, y), `w` wide. `ink` 0..1 is the green OK stamp on it. */
-export function drawCard(g: G, kind: Kind, x: number, y: number, w: number, rot: number, ink: number, seed: number, inkRot: number): void {
+export function drawCard(g: G, kind: Kind, x: number, y: number, w: number, rot: number, ink: number, seed: number, inkRot: number, loud = false): void {
   const h = w * CARD_ASPECT;
   g.save();
   g.translate(x, y);
@@ -696,6 +746,7 @@ export function drawCard(g: G, kind: Kind, x: number, y: number, w: number, rot:
     }
     g.restore();
   }
+  if (loud && kind !== 'good') nonsense(g, w, h, seed);
   if (ink > 0) stamp(g, w * 0.08, h * 0.12, 'OK', { slam: ink, size: w * 0.34, colour: C.greenDeep, rotate: inkRot, seed: seed + 3 });
   g.restore();
 }
@@ -705,11 +756,11 @@ export const rubberstamp: MicrogameDef = {
     id: 'rubberstamp',
     number: '2.4',
     title: 'Rubber Stamp',
-    verb: 'CHECK IT!',
+    verb: 'STAMP THE GOOD ONES!',
     act: 2,
-    stamp: "Fast isn't checked",
-    lesson: 'Otto ran ten times the experiments. You can still only check one at a time. AI speeds up doing the work far more than judging it.',
-    sources: ['UPLIFT'],
+    stamp: 'Fast isn’t checked',
+    lesson: 'Otto ran a mountain of experiments. You can still only check one at a time. AI can speed up doing the work more than judging it.',
+    sources: ['UPLIFT', 'A4A-EVAL'],
     timeoutOutcome: 'lose',
     gagSeconds: 1.9,
     input: ['tap'],

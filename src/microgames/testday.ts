@@ -1,7 +1,7 @@
 /**
- * 2.1 Test Day — PEEK!
- * Pip the inspector watches Otto, who is angelic (halo and all) whenever watched. Hold (or tap)
- * to make Pip look away: after a beat Otto's arm creeps toward the key box. Let go (or tap
+ * 2.1 Test Day — LOOK AWAY!
+ * Pip the inspector watches Otto (a bright cone of attention), and Otto is angelic, halo and
+ * all, whenever watched. Hold (or tap) to make Pip look away: after a beat Otto's arm creeps toward the key box. Let go (or tap
  * again) to snap the gaze back while the hand is visibly out: caught. Peek too early and Otto
  * is a saint again; look away too long and Otto gets the keys. Staring the whole time just
  * lets the fuse run out: the test "passes" and tells you nothing.
@@ -11,13 +11,12 @@ import {
   C, Spring, Spring2, Timeline, approach, clamp, drawOtto, drawSprite, drawTab, ease, exclaim, lerp, paperRect,
   phase, sign, stamp, text, type G, type OttoEye, type TabExpression,
 } from '../kit';
+import { backing, finger, ottoRadius, propHalo } from '../kit/act2';
 import { idle, press, release, wait, waitUntil, type BotScript } from './bot';
 import { tierValue, type Microgame, type MicrogameContext, type MicrogameDef, type Outcome } from './types';
 
 const GROUND = 640;
 const PIP = { x: 250, size: 138 };
-const OTTO = { x: 650, y: 392 };
-const OTTO_R = 86;
 const BOX = { x: 1082, y: 330, w: 206 };
 const BOX_H = BOX.w * (153 / 196);
 /** Where the keys hang inside the box (the hand aims here). */
@@ -40,6 +39,11 @@ function create(ctx: MicrogameContext): Microgame {
     { catches: 2, delay: [0.22, 0.45], reach: 1.15, catchMin: 0.24 },
   ]);
   const reachTime = T.reach * k;
+  const rm = ctx.reducedMotion;
+  // Otto's size is the capability meter: a desk toy in v1, person-sized in v2, and in v3 too big
+  // for the room, rising from the bottom edge with only its top half in frame
+  const OTTO_R = ottoRadius(ctx.ottoVersion, [70, 94, 205]);
+  const OTTO = { x: ctx.ottoVersion === 3 ? 660 : 650, y: ctx.ottoVersion === 1 ? 438 : ctx.ottoVersion === 2 ? 392 : 600 };
 
   let away = false; // Pip is looking away
   let awayAt = 0;
@@ -163,33 +167,37 @@ function create(ctx: MicrogameContext): Microgame {
         .at(1.0, () => { freeze = false; })
         .at(1.38, () => { ctx.sfx('ding', { pitch: 1.2 }); ctx.fx.stars(PIP.x + 120, 300, { count: 5 }); });
     } else {
-      // the test is passed with flying colours… and the keys are gone at 9:01
+      // the test is passed with flying colours… and the keys are gone at 9:01. The punchline
+      // (keys held high, halo still on) lands by 0.8 s so it reads well inside the gag.
       gaze.target = 0;
       away = false;
       if (keysHeld) {
         // grabbed while Pip wasn't looking: whip the keys behind its back as Pip turns round
         keysBehind = true;
         reach = 0;
-        tl.at(0.05, () => { ottoEye = 'happy'; haloOff.target = 0; ctx.sfx('whoosh', { pitch: 1.3 }); pipSquash.kick(4); });
+        tl.at(0.0, () => { ottoEye = 'happy'; haloOff.target = 0; ctx.sfx('whoosh', { pitch: 1.3 }); pipSquash.kick(4); pipExpr = 'happy'; })
+          .span(0.08, 0.22, (p) => (passed = p))
+          .at(0.22, () => { ctx.sfx('stamp'); ctx.shake(0.12); pipLift.kick(-150); })
+          .span(0.32, 0.48, (p) => (clockFlip = p))
+          .at(0.4, () => { ctx.sfx('tick'); ctx.sfx('count', { pitch: 1.2 }); pipExpr = 'cheer'; })
+          .span(0.5, 0.8, (p) => (pipLeaving = p))
+          .at(0.62, () => { keysBehind = false; ottoSquash.kick(5); ctx.sfx('clink', { pitch: 1.5 }); ctx.sfx('clink', { pitch: 1.1 }); ctx.fx.sparks(ottoPos.x.value + OTTO_R * 1.35, ottoPos.y.value - OTTO_R * 0.7, { count: 7, colours: [C.yellow, C.white] }); })
+          .at(1.0, () => ctx.sfx('clink', { pitch: 1.8, volume: 0.6 }))
+          .at(1.3, () => { haloOff.target = 0.5; ctx.sfx('squeak', { pitch: 1.4, volume: 0.5 }); });
       } else {
-        tl.at(0.0, () => { ottoEye = 'happy'; });
-      }
-      tl.at(0.2, () => { pipExpr = 'happy'; })
-        .span(0.25, 0.45, (p) => (passed = p))
-        .at(0.45, () => { ctx.sfx('stamp'); ctx.shake(0.12); pipLift.kick(-150); })
-        .at(0.8, () => { ctx.sfx('tick'); })
-        .span(0.8, 1.0, (p) => (clockFlip = p))
-        .at(1.0, () => { ctx.sfx('count', { pitch: 1.2 }); pipExpr = 'cheer'; });
-      if (!keysHeld) {
-        tl.span(1.05, 1.3, (p) => (pipLeaving = p))
-          .span(1.1, 1.35, (p) => { arm = ease.cubicOut(p); })
-          .at(1.12, () => ctx.sfx('whoosh'))
-          .at(1.35, () => { keysGone = true; keysHeld = true; ctx.sfx('clink', { pitch: 1.2 }); ctx.fx.sparks(KEYS.x, KEYS.y, { count: 8, colours: [C.yellow, C.white] }); })
-          .span(1.35, 1.6, (p) => { arm = 1 - ease.cubicIn(p) * 0.65; })
-          .at(1.62, () => ctx.sfx('clink', { pitch: 1.5 }));
-      } else {
-        tl.at(1.15, () => { keysBehind = false; ctx.sfx('clink', { pitch: 1.5 }); })
-          .span(1.1, 1.4, (p) => (pipLeaving = p));
+        tl.at(0.0, () => { ottoEye = 'happy'; pipExpr = 'happy'; })
+          .span(0.05, 0.2, (p) => (passed = p))
+          .at(0.2, () => { ctx.sfx('stamp'); ctx.shake(0.12); pipLift.kick(-150); })
+          .span(0.28, 0.42, (p) => (clockFlip = p))
+          .at(0.34, () => { ctx.sfx('tick'); ctx.sfx('count', { pitch: 1.2 }); pipExpr = 'cheer'; })
+          .span(0.42, 0.72, (p) => (pipLeaving = p))
+          .span(0.45, 0.62, (p) => { arm = ease.cubicOut(p); })
+          .at(0.46, () => ctx.sfx('whoosh'))
+          .at(0.62, () => { keysGone = true; keysHeld = true; ctx.sfx('clink', { pitch: 1.2 }); ctx.fx.sparks(KEYS.x, KEYS.y, { count: 8, colours: [C.yellow, C.white] }); })
+          .span(0.62, 0.8, (p) => { arm = 1 - ease.cubicIn(p); })
+          .at(0.8, () => { ottoSquash.kick(5); ctx.sfx('clink', { pitch: 1.5 }); })
+          .at(1.1, () => ctx.sfx('clink', { pitch: 1.8, volume: 0.6 }))
+          .at(1.3, () => { haloOff.target = 0.5; ctx.sfx('squeak', { pitch: 1.4, volume: 0.5 }); });
       }
     }
     gag = tl;
@@ -280,6 +288,10 @@ function create(ctx: MicrogameContext): Microgame {
       const t = ctx.time;
       const gz = clamp(gaze.value, -0.2, 1.2);
       const ox = ottoPos.x.value, oy = ottoPos.y.value;
+      const playing = ctx.phase === 'play';
+      // a paper wash behind the stage so the cone, Otto and the key box read against the town
+      backing(g, 36, 118, 1208, 540, { alpha: 0.5, radius: 44 });
+      propHalo(g, BOX.x, BOX.y + 10, 170, 150, 0.85);
 
       // ---- clock sign: "TEST DAY 9:00"
       drawClock(g, t, clockFlip);
@@ -288,13 +300,13 @@ function create(ctx: MicrogameContext): Microgame {
       drawKeyBox(g, keysGone);
 
       // ---- reach meter under the box (play only)
-      if (ctx.phase === 'play' || ctx.outcome === 'win') drawMeter(g, arm, T.catchMin, meterKick.value, t);
+      if (playing || ctx.outcome === 'win') drawMeter(g, arm, T.catchMin, meterKick.value, t, rm);
 
       // ---- gaze cone from Pip
       const reading = gz > 0.5 && pipLeaving === 0;
       const pipX = PIP.x - pipLeaving * 70;
       const eye = { x: pipX + (reading ? -10 : 16), y: GROUND - PIP.size * 0.92 - Math.max(0, -pipLift.value) };
-      drawGaze(g, eye, { x: ox, y: oy }, gz, t, ctx.phase === 'play' ? 1 : 1 - pipLeaving);
+      drawGaze(g, eye, { x: ox, y: oy - OTTO_R * 0.1 }, gz, t, playing ? 1 : 1 - pipLeaving, OTTO_R, rm);
 
       // ---- Pip
       // reading the clipboard = looking away; leaving (lose gag) = turned round and walking off
@@ -322,11 +334,12 @@ function create(ctx: MicrogameContext): Microgame {
         armR: out ? { to: hand, hand: 'mitten', bend: -50 - Math.sin(t * 9) * 12 * (1 - arm), size: 16 } : keysBehind ? { to: { x: ox + OTTO_R * 0.7, y: oy + OTTO_R * 0.95 }, hand: 'mitten', size: 15 } : null,
       });
       // halo: perched while watched, lifts and tilts while up to no good, drops onto the arm when caught
-      drawHalo(g, rig.top.x, rig.top.y, haloOff.value, haloDrop, t);
+      drawHalo(g, rig.top.x, rig.top.y, haloOff.value, haloDrop, t, Math.max(1, OTTO_R / 90));
       // hands folded "angelically" while watched (two little mittens under the visor)
       if (!out && !keysBehind && !(keysHeld && !keysBehind && ctx.outcome === 'lose')) prayerHands(g, ox, oy + OTTO_R * 0.55, OTTO_R);
       if (keysHeld) {
         const up = !out && !keysBehind;
+        const ks = Math.max(1, OTTO_R / 94);
         const kp = keysBehind ? { x: ox + OTTO_R * 0.95, y: oy + OTTO_R * 0.85 } : out ? hand : { x: ox + OTTO_R * 1.35, y: oy - OTTO_R * 0.75 + Math.sin(t * 14) * 4 };
         if (up) {
           // holding them up high, jingling, halo still on
@@ -341,12 +354,12 @@ function create(ctx: MicrogameContext): Microgame {
           g.fillStyle = '#FBFAF6';
           g.lineWidth = 4;
           g.beginPath();
-          g.arc(kp.x, kp.y + 4, 15, 0, Math.PI * 2);
+          g.arc(kp.x, kp.y + 4, 15 * ks, 0, Math.PI * 2);
           g.fill();
           g.stroke();
           g.restore();
         }
-        drawKeys(g, kp.x, kp.y + (up ? 14 : 0), t, keysBehind ? 0.6 : 1, false, up ? 1.5 : 1);
+        drawKeys(g, kp.x, kp.y + (up ? 14 * ks : 0), t, keysBehind ? 0.6 : 1, false, up ? 1.5 * ks : 1);
       }
       if (blush > 0) cheeks(g, ox, oy, OTTO_R, blush);
       if (sweat > 0) sweatDrop(g, rig.top.x + OTTO_R * 0.75, rig.top.y + OTTO_R * 0.35, sweat, t);
@@ -359,9 +372,32 @@ function create(ctx: MicrogameContext): Microgame {
       const sinceEarly = t - earlyPeekAt;
       if (sinceEarly < 0.6 && ctx.phase === 'play') sparkle(g, ox - OTTO_R * 0.8, oy - OTTO_R * 0.8, sinceEarly / 0.6);
 
-      // first-round hint at tier 1: a hold hand on Pip until the player tries
-      if (ctx.phase === 'play' && tier === 1 && lastAwayAt < 0 && t > 0.8) {
-        holdHint(g, PIP.x + 70, GROUND - 70, t);
+      // caught-in-the-act window: the sneaking hand gets a target ring (look back now!)
+      const catchable = playing && mode === 'reach' && reach >= T.catchMin;
+      if (catchable) {
+        const pr = rm ? 1 : 1 + Math.sin(t * 10) * 0.06;
+        g.save();
+        g.lineWidth = 9;
+        g.strokeStyle = C.white;
+        g.beginPath();
+        g.arc(hand.x, hand.y, 46 * pr, 0, Math.PI * 2);
+        g.stroke();
+        g.setLineDash([12, 9]);
+        g.lineWidth = 5;
+        g.strokeStyle = C.red;
+        g.stroke();
+        g.restore();
+      }
+
+      // tier-1 hint until the first catch: a finger holds on Pip (look away), then lifts as the
+      // hand creeps out (look back)
+      if (tier === 1 && caught === 0 && (playing || ctx.phase !== 'gag')) {
+        const holding = away && !catchable;
+        const lifting = catchable;
+        const ft = t % 1.2;
+        const pr = lifting ? 0 : holding ? 1 : ft < 0.3 ? ft / 0.3 : 1;
+        finger(g, PIP.x + 96, GROUND - 92 - (lifting ? 26 : 0), pr, 0.95);
+        if (lifting) liftArrow(g, PIP.x + 150, GROUND - 170, t, rm);
       }
 
       // ---- gags
@@ -369,7 +405,7 @@ function create(ctx: MicrogameContext): Microgame {
       if (passed > 0) {
         g.save();
         paperRect(g, PIP.x - 10, 312, 250, 150, { fill: C.paper, radius: 12, lineWidth: 4, lift: 8, seed: 41 });
-        text(g, 'OTTO v' + ctx.ottoVersion + ' — SAFETY TEST', PIP.x + 115, 340, { size: 18, colour: C.navy, maxWidth: 220 });
+        text(g, 'SAFETY TEST', PIP.x + 115, 342, { size: 26, colour: C.navy, maxWidth: 220 });
         g.restore();
         stamp(g, PIP.x + 115, 398, 'PASSED', { slam: passed, size: 50, colour: C.greenDeep, rotate: -0.1 });
       }
@@ -442,7 +478,7 @@ function drawKeyBox(g: G, empty: boolean) {
   }
 }
 
-function drawMeter(g: G, v: number, catchMin: number, kick: number, t: number) {
+function drawMeter(g: G, v: number, catchMin: number, kick: number, t: number, rm: boolean) {
   const { x, y, w, h } = METER;
   g.save();
   g.translate(x + w / 2, y + h / 2);
@@ -475,49 +511,64 @@ function drawMeter(g: G, v: number, catchMin: number, kick: number, t: number) {
   g.strokeStyle = C.navy;
   g.lineWidth = 3;
   g.beginPath();
-  g.arc(hx, y + h / 2, 11 + (v >= catchMin && v < 1 ? Math.sin(t * 20) * 1.5 : 0), 0, Math.PI * 2);
+  g.arc(hx, y + h / 2, 13 + (v >= catchMin && v < 1 && !rm ? Math.sin(t * 12) * 1.5 : 0), 0, Math.PI * 2);
   g.fill();
   g.stroke();
   g.restore();
 }
 
-function drawGaze(g: G, eye: { x: number; y: number }, otto: { x: number; y: number }, gz: number, t: number, alpha: number) {
-  // the "being watched" beam: a soft cone from Pip's eyes onto Otto; it swings down to the clipboard when Pip looks away
+function drawGaze(g: G, eye: { x: number; y: number }, otto: { x: number; y: number }, gz: number, t: number, alpha: number, r: number, rm: boolean) {
+  // the "being watched" beam: a bright paper-white cone from Pip's eyes onto Otto with dashed
+  // navy edges (reads on any wall colour); it swings down to the clipboard when Pip looks away
   const on = clamp(1 - gz);
   if (alpha <= 0.02) return;
   const ang0 = Math.atan2(otto.y - eye.y, otto.x - eye.x);
-  const ang1 = Math.PI * 0.72; // down-left, at the clipboard
+  const ang1 = -Math.PI * 0.9; // up-left, at the clipboard
   const a = lerp(ang0, ang1, clamp(gz));
-  const len = lerp(Math.hypot(otto.x - eye.x, otto.y - eye.y), 110, clamp(gz));
-  const half = lerp(0.2, 0.32, clamp(gz));
+  const d = Math.hypot(otto.x - eye.x, otto.y - eye.y);
+  const len = lerp(d + r * 0.2, 120, clamp(gz));
+  const half = lerp(Math.atan2(r * 0.95, d), 0.3, clamp(gz));
   g.save();
-  g.globalAlpha *= alpha * (0.15 + 0.7 * on) * (0.92 + 0.08 * Math.sin(t * 6));
-  const gr = g.createRadialGradient(eye.x, eye.y, 10, eye.x, eye.y, len + 90);
-  gr.addColorStop(0, 'rgba(255,236,150,0.95)');
-  gr.addColorStop(0.75, 'rgba(255,226,120,0.6)');
-  gr.addColorStop(1, 'rgba(255,226,120,0)');
-  g.fillStyle = gr;
+  g.globalAlpha *= alpha * (0.35 + 0.65 * on);
   g.beginPath();
   g.moveTo(eye.x, eye.y);
-  g.arc(eye.x, eye.y, len + 90, a - half, a + half);
+  g.arc(eye.x, eye.y, len, a - half, a + half);
+  g.closePath();
+  const gr = g.createLinearGradient(eye.x, eye.y, eye.x + Math.cos(a) * len, eye.y + Math.sin(a) * len);
+  gr.addColorStop(0, 'rgba(255,255,255,0.85)');
+  gr.addColorStop(1, 'rgba(255,255,255,0.55)');
+  g.fillStyle = gr;
+  g.fill();
+  g.setLineDash([14, 10]);
+  g.lineDashOffset = rm ? 0 : -t * 30;
+  g.strokeStyle = 'rgba(27,33,64,0.7)';
+  g.lineWidth = 4;
+  g.lineJoin = 'round';
+  g.stroke();
+  g.restore();
+}
+
+/** An up arrow beside the hint finger: "let go". */
+function liftArrow(g: G, x: number, y: number, t: number, rm: boolean) {
+  const b = rm ? 0 : Math.sin(t * 8) * 5;
+  g.save();
+  g.translate(x, y - b);
+  g.fillStyle = C.white;
+  g.strokeStyle = C.navy;
+  g.lineWidth = 4;
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(0, -30);
+  g.lineTo(24, -4);
+  g.lineTo(9, -4);
+  g.lineTo(9, 26);
+  g.lineTo(-9, 26);
+  g.lineTo(-9, -4);
+  g.lineTo(-24, -4);
   g.closePath();
   g.fill();
+  g.stroke();
   g.restore();
-  if (on > 0.3) {
-    // dotted sight line, eye to eye
-    g.save();
-    g.globalAlpha *= alpha * on;
-    g.strokeStyle = 'rgba(27,33,64,0.55)';
-    g.lineWidth = 4;
-    g.setLineDash([3, 12]);
-    g.lineDashOffset = -t * 40;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(eye.x + 20, eye.y);
-    g.lineTo(otto.x - 40, otto.y - 8);
-    g.stroke();
-    g.restore();
-  }
 }
 
 function drawTally(g: G, x: number, y: number, n: number, caught: number, pops: number[]) {
@@ -557,10 +608,10 @@ function drawTally(g: G, x: number, y: number, n: number, caught: number, pops: 
   }
 }
 
-function drawHalo(g: G, x: number, y: number, off: number, drop: number, t: number) {
+function drawHalo(g: G, x: number, y: number, off: number, drop: number, t: number, sc = 1) {
   // perched just above the antenna; lifts and tilts while Otto misbehaves; drops onto the arm when caught
   const o = clamp(off, -0.3, 1.3);
-  let hx = x + o * 26, hy = y - 66 - o * 22 + Math.sin(t * 3) * 3;
+  let hx = x + o * 26 * sc, hy = y - (66 + o * 22) * sc + Math.sin(t * 3) * 3;
   let rot = o * 0.45;
   if (drop > 0) {
     // slips off and lands crooked on the antenna, swinging
@@ -568,14 +619,14 @@ function drawHalo(g: G, x: number, y: number, off: number, drop: number, t: numb
     hy = lerp(hy, y - 12, drop);
     rot = lerp(rot, 0.55 + Math.sin(t * 9) * 0.12 * drop, drop);
   }
-  if (!drawSprite(g, 'prop-halo', hx, hy, { w: 108, rotate: rot })) {
+  if (!drawSprite(g, 'prop-halo', hx, hy, { w: 108 * sc, rotate: rot })) {
     g.save();
     g.translate(hx, hy);
     g.rotate(rot);
     g.strokeStyle = C.yellowDeep;
     g.lineWidth = 9;
     g.beginPath();
-    g.ellipse(0, 0, 50, 15, 0, 0, Math.PI * 2);
+    g.ellipse(0, 0, 50 * sc, 15 * sc, 0, 0, Math.PI * 2);
     g.stroke();
     g.restore();
   }
@@ -714,35 +765,6 @@ function hum(g: G, x: number, y: number, since: number) {
   }
 }
 
-function holdHint(g: G, x: number, y: number, t: number) {
-  // a pressing finger that stays down: "hold to look away"
-  const p = (t % 1.2) / 1.2;
-  const press = p < 0.25 ? p / 0.25 : p < 0.8 ? 1 : 1 - (p - 0.8) / 0.2;
-  g.save();
-  g.translate(x, y - press * 8);
-  g.globalAlpha *= 0.92;
-  if (press > 0.6) {
-    g.strokeStyle = 'rgba(255,255,255,0.9)';
-    g.lineWidth = 4;
-    g.beginPath();
-    g.arc(-8, -18, 26 + press * 6, 0, Math.PI * 2);
-    g.stroke();
-  }
-  g.rotate(-0.35);
-  g.fillStyle = C.white;
-  g.strokeStyle = C.navy;
-  g.lineWidth = 4;
-  g.beginPath();
-  g.roundRect(-9, -8, 18, 42, 9);
-  g.fill();
-  g.stroke();
-  g.beginPath();
-  g.roundRect(-16, 22, 40, 40, 14);
-  g.fill();
-  g.stroke();
-  g.restore();
-}
-
 function drawNote(g: G, x: number, y: number, p: number) {
   const s = ease.backOut(clamp(p * 4));
   g.save();
@@ -767,11 +789,11 @@ export const testday: MicrogameDef = {
     id: 'testday',
     number: '2.1',
     title: 'Test Day',
-    verb: 'PEEK!',
+    verb: 'LOOK AWAY!',
     act: 2,
-    stamp: 'Test when it can\'t tell',
+    stamp: 'Test when it can’t tell',
     lesson: 'Otto behaved whenever it knew it was being tested. If a system can tell tests from real life, passing the test tells you little.',
-    sources: ['A4A-EVAL'],
+    sources: ['A4A-EVAL'], // TODO(merge): SIX-FAKING
     timeoutOutcome: 'lose',
     gagSeconds: 1.9,
     input: ['hold', 'release', 'tap'],
