@@ -58,9 +58,10 @@ export function readManifest(raw: unknown): Entry[] {
 export function spriteUrl(file: string): string {
   let f = file.replace(/^\.?\//, '');
   if (f.startsWith('public/')) f = f.slice(7);
-  if (f.startsWith('assets/')) return f;
-  if (f.includes('/')) return 'assets/' + f;
-  return 'assets/sprites/' + f;
+  const url = f.startsWith('assets/') ? f : f.includes('/') ? 'assets/' + f : 'assets/sprites/' + f;
+  // The artifact build packs every image into assets.js as data URIs (one file to publish).
+  const pack = (globalThis as { __TUC_PACK?: Record<string, string> }).__TUC_PACK;
+  return pack?.[url] ?? url;
 }
 
 export class SpriteBank {

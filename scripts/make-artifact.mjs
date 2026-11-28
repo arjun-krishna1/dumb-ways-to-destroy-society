@@ -44,8 +44,21 @@ const html = `<title>Totally Under Control</title>
 ${css.trim() || baseCss}
 </style>
 <div id="tuc" role="application" aria-label="Totally Under Control — a microgame collection about AI safety"></div>
+<script src="assets.js"></script>
 <script src="game.js"></script>
 `;
+// Pack images into one script so the artifact is three files instead of a hundred.
+const pack = {};
+const assetDir = join(dir, 'assets');
+if (existsSync(assetDir)) {
+  for (const f of walk(assetDir)) {
+    const rel = f.slice(dir.length + 1).split('\\').join('/');
+    const mime = rel.endsWith('.png') ? 'image/png' : rel.endsWith('.jpg') ? 'image/jpeg' : rel.endsWith('.webp') ? 'image/webp' : null;
+    if (mime) pack[rel] = `data:${mime};base64,` + readFileSync(f).toString('base64');
+  }
+  rmSync(assetDir, { recursive: true });
+}
+writeFileSync(join(dir, 'assets.js'), 'window.__TUC_PACK=' + JSON.stringify(pack) + ';');
 writeFileSync(join(dir, 'index.html'), html);
 const files = walk(dir);
 const bytes = files.reduce((a, f) => a + statSync(f).size, 0);
