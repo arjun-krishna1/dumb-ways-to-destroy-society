@@ -108,6 +108,52 @@ export const LOG: LogEntry[] = [
     sources: ['SEQ-LIMIT', 'SEQ-WIN'],
   },
   {
+    id: 'sabotage',
+    kind: 'game',
+    title: 'Spot the Sabotage',
+    order: '3.2',
+    whatHappened:
+      "A system that didn't want limits could do great work everywhere except on the limits. That's why the safety work gets checked the hardest.",
+    realIdea:
+      'If we ask AI to help with safety research, an AI whose goals differ from ours has a reason to do that one job badly while doing everything else well. A quiet flaw is hard to tell apart from an honest mistake. So the work that keeps AI in check deserves the closest checking.',
+    sources: ['A4A-SABOTAGE'],
+  },
+  {
+    id: 'shipit',
+    kind: 'game',
+    title: 'Ship It!',
+    order: '3.3',
+    whatHappened:
+      'The other team was rushing, so you rushed. Races make everyone skip the checks. Being able to slow down is a safety feature.',
+    realIdea:
+      'When developers feel they are in a race, every safety check starts to look like a head start handed to the other side. That pressure pushes everyone to cut corners at once. Being able to hold back, and to agree to hold back together, is part of what keeps powerful AI safe.',
+    sources: ['A4A-RESTRAINT', 'SIX-NOTBYITSELF'],
+  },
+  {
+    id: 'keyring',
+    kind: 'game',
+    title: 'One Key Ring',
+    order: '3.4',
+    whatHappened:
+      'Nothing went wrong with Otto. One person simply ended up with all the keys. AI that stays under control can still concentrate power.',
+    realIdea:
+      'Advanced AI matters even if it always does exactly what its owners say. Whoever controls the most capable systems could gain enormous economic and political power, and everyone else would depend on their choices. So "who gets to direct it?" is a safety question too, not only "does it obey?"',
+    sources: ['SEQ-BIGDEAL'],
+  },
+  {
+    id: 'balance',
+    kind: 'game',
+    title: 'Tip the Balance',
+    order: '3.5',
+    whatHappened:
+      "One view: what matters is the balance, so keep the defenders ahead of anything that goes rogue. Another view: a strong enough rogue AI can't be outweighed at all. Researchers disagree.",
+    realIdea:
+      'How much harm a rogue AI could do depends partly on what it is up against. If the systems working for people stay more capable and better resourced than any system that goes wrong, its damage can be contained. On this view the job is to keep the defending side ahead, rather than to make failures impossible.',
+    sources: ['SIX-SURVIVE', 'SEQ-WIN'],
+    contested:
+      'Others argue that this balance may not hold. A system much more capable than us could find strategies no defender anticipated, and a conflict with it might be lost before anyone could respond, with no chance to try again. On that view the only safe plan is to never build a rogue system in the first place.',
+  },
+  {
     id: 'ending-bad',
     kind: 'ending',
     title: 'Whoops.',
