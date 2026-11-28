@@ -50,6 +50,8 @@ export class MicrogameRun {
   private gestures: Gestures;
   private bot: BotScript | null = null;
   private keyTarget: { x: number; y: number } | null = null;
+  /** Where the bot's pointer is pressed, so a press cut short by resolution can be released. */
+  private botDown: { x: number; y: number } | null = null;
   private cfg: RunConfig;
 
   constructor(def: MicrogameDef, cfg: RunConfig) {
@@ -136,6 +138,8 @@ export class MicrogameRun {
     this.outcome = outcome;
     this.cause = cause;
     this.bot = null;
+    if (this.botDown && this.cfg.inject) this.cfg.inject({ type: 'up', ...this.botDown });
+    this.botDown = null;
     this.gestures.reset();
     this.log.push(`resolve:${outcome}:${cause}`);
     this.ctx.sfx(outcome === 'win' ? 'win' : 'whoops');
@@ -152,6 +156,8 @@ export class MicrogameRun {
       else if (r.value) {
         const acts = Array.isArray(r.value) ? r.value : [r.value];
         for (const a of acts) {
+          if (a.type === 'down') this.botDown = { x: a.x, y: a.y };
+          else if (a.type === 'up') this.botDown = null;
           if (this.cfg.inject) this.cfg.inject(a);
           else this.gestures.feed(a.type, a.x, a.y);
         }

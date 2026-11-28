@@ -3,17 +3,20 @@
  * Story acts and Overtime pick from this list automatically.
  */
 import { balance } from './balance';
+import { copypaste } from './copypaste';
 import { keyring } from './keyring';
 import { literal } from './literal';
 import { numbergoup } from './numbergoup';
 import { offswitch } from './offswitch';
 import { partyhats } from './partyhats';
 import { readroom } from './readroom';
+import { rubberstamp } from './rubberstamp';
 import { sabotage } from './sabotage';
 import { shipit } from './shipit';
+import { sweetspot } from './sweetspot';
 import type { ActNumber, MicrogameDef } from './types';
 
-export const MICROGAMES: readonly MicrogameDef[] = [balance, keyring, literal, numbergoup, offswitch, partyhats, readroom, sabotage, shipit];
+export const MICROGAMES: readonly MicrogameDef[] = [balance, copypaste, keyring, literal, numbergoup, offswitch, partyhats, readroom, rubberstamp, sabotage, shipit, sweetspot];
 
 export function getGame(id: string): MicrogameDef | undefined {
   return MICROGAMES.find((g) => g.meta.id === id);
