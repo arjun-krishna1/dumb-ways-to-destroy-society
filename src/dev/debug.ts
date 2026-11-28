@@ -1,6 +1,14 @@
 /** Tiny on-canvas debug overlay, toggled with the backtick key. */
 import type { KeyName } from '../engine/input';
 import type { App } from '../flow/app';
+import { MicrogameRun } from '../microgames/harness';
+
+/** The current round's pacing: pace, fuse (and its cap), gag real time. */
+function roundLine(): string[] {
+  const r = MicrogameRun.history.at(-1);
+  if (!r) return [];
+  return [`round ${r.pace} fuse ${r.duration.toFixed(2)}s (x${r.scale}) gag ${r.gagReal?.toFixed(2) ?? '-'}s`];
+}
 
 export class DebugOverlay {
   open = false;
@@ -29,6 +37,7 @@ export class DebugOverlay {
       `fps ${a.loop.fps.toFixed(0)}  x${a.loop.timeScale}  ${a.stage.cssW | 0}x${a.stage.cssH | 0} @${a.stage.dpr}`,
       `scene ${sc?.name ?? '-'}`,
       ...Object.entries(info).map(([k, v]) => `${k} ${typeof v === 'number' ? v.toFixed(2) : String(v)}`),
+      ...roundLine(),
       `audio ${a.audio.debugInfo}`,
       `sprites ${a.spriteCount}  storage ${a.store.available ? 'ok' : 'memory'}  motion ${a.reducedMotion ? 'reduced' : 'full'}`,
       'W win  L lose  N next  F speed  ` close',

@@ -70,6 +70,7 @@ export interface Microgame {
   primaryTarget?(): { x, y } | null;       // where Space/Enter "presses"
   onResolve?(outcome, cause: 'player' | 'timeout'): void;    // start your gag here
   onTimeout?(): 'win' | 'lose';            // optional dynamic timeout result
+  inFlight?(): boolean;                    // optional: an item is still landing (§6)
   bot(outcome: 'win' | 'lose'): BotScript; // scripted player for the tests
 }
 ```
@@ -91,6 +92,10 @@ export interface Microgame {
 | `fx` | Particles: `confetti puff sparks stars scraps(x, y, opts)`. |
 | `shake(0..1)` | Screen shake. Honours reduced motion. |
 | `pointer` | Live pointer state: `{x, y, down, held, dragging, startX, startY}`. |
+| `lastRelease` | The last pointer release this round: `{x, y, time, dragged, fromKey}` or `null`. Resolve drops **here** (see §6). |
+| `pickVariant(key, count)` | Index of the scene variant to use this round (see §12). Never the same index twice running for your game within a run. |
+| `pace` | `'story'`, `'overtime'` or `'single'` (practice). You rarely need it: the harness applies Overtime pacing for you (§12). |
+| `gagSpeed` | 1 in Story; in Overtime the gag runs this much faster than real time (≤ ~1.7). `update(dt)` already gets the scaled `dt`. |
 
 ### Lifecycle
 
@@ -100,7 +105,8 @@ prompt card (0.9 s, your scene drawn dimmed under the verb; update() is NOT call
       ├─ you call ctx.win() / ctx.lose()           → cause 'player'
       └─ the fuse runs out → onTimeout?() ?? meta.timeoutOutcome → cause 'timeout'
   → onResolve(outcome, cause); the harness plays the win sting or the "whoops" itself
-  → gag: update/draw continue for gagDuration seconds; input is off; the fuse stops
+  → gag: update/draw continue for gagDuration (game) seconds; input is off; the fuse stops
+      (in Overtime the gag plays faster so it lasts ≤ 1.2 s on a win, ≤ 1.5 s on a loss)
   → run scene: concept stamp (win) or lesson card (loss), then the next game
 ```
 
@@ -128,10 +134,15 @@ and the pacing stays brisk.
    make this nearly free.
 7. **Fit the fuse.** Author your timings for a 6 s fuse, then compress them:
    `const k = clamp(ctx.duration / 6, 0.6, 1)` (see offswitch). Every tier must be
-   winnable on the 2.4 s Overtime floor. The unit tests check this.
+   winnable on the 2.4 s Overtime floor. The unit tests check this. In Overtime the harness
+   caps your fuse at **base × 1.25** whatever your `durationScale` says, so at high tempo
+   cut content (fewer keys, fewer cards) rather than relying on a longer fuse.
 8. **Winnable at tier 3 by an attentive player, losable at tier 1 by an inattentive one.**
    An idle player must end in `meta.timeoutOutcome`. This is also tested.
-9. **Gags are under 2 s** and show the concept. Otto is never evil: eye shapes are dot,
+9. **Gags are under 2 s** and must survive compression: write gag timing against
+   `ctx.gagTime` / `ctx.gagDuration`, a `Timeline` or springs driven by `update(dt)`, never real
+   time, so the Overtime speed-up (`ctx.gagSpeed`) keeps everything in sync. Put the payoff in
+   the first ~1.2 s. Gags show the concept. Otto is never evil: eye shapes are dot,
    happy, wide, off, sad or closed. The red eye is reserved for the rogue Otto in 3.5.
    No gore and no death imagery.
 10. **Text** follows GAME_DESIGN.md exactly (verb, stamp, lesson). Use British spelling.
@@ -231,6 +242,18 @@ to `src/engine/sfx.ts` and its name to `SFX_NAMES`. Keep it under 0.6 s.
 coordinates. Only one pointer is tracked. For a "hold" game, use `down` and `up` (or
 `ctx.pointer.down`) rather than waiting for `hold`.
 
+**Drop at the pointer.** Resolve a drop where the finger let go, not where a spring-lagged
+sprite happens to be: use the `up`/`dragend` event's `x, y`, or `ctx.lastRelease` (`{x, y, time,
+dragged, fromKey}` in stage coordinates, kept until the next release). Then animate the sprite
+into the slot.
+
+**Releases at the buzzer.** When the fuse runs out the harness waits one step before judging the
+timeout, so a release that arrives in the same frame as the fuse expiring is delivered to your
+`onPointer` first and can still win. A press that *starts* after the fuse is out is ignored. If a
+release launches something that resolves the round when it lands (an item flying to a slot),
+implement `inFlight(): boolean`; the harness then holds the timeout for up to 0.5 s while it
+returns true, so call `ctx.win()` / `ctx.lose()` on landing.
+
 **Keyboard**: Space/Enter mirrors the primary tap. With `primaryTarget()` defined, Space
 down and Space up become pointer `down` and `up` at that point, so taps *and* holds work.
 For anything richer, handle `onKey` (`primary`, `primaryUp`, `next`/`prev` for Tab,
@@ -270,9 +293,14 @@ You don't have to write anything for the common checks. Once you register the ga
   `playtest/screens/g-<id>-t<tier>-<win|lose>-{a-prompt,b-play,c-gag,d-result}.png`.
   **Look at them.** That is your "screenshot of each state" deliverable.
 
+The smoke run also fresh-loads every dev hash (non-blank, progressing scene), plays 30
+Overtime rounds checking the no-repeat rule, the fuse cap and the gag caps, and checks that the
+artifact holds no PNG/JPEG data URIs.
+
 To add a game-specific browser check, append a block to `playtest/smoke.mjs` after the
 per-game loop. `window.__tuc` has `route(hash)`, `setAuto('win' | 'lose' | [..] | null)`,
-`state()`, `results()`, `sfx()`, `toClient(x, y)` and `setTimeScale(n)`. Drive real
+`state()`, `results()`, `sfx()`, `toClient(x, y)`, `setTimeScale(n)`, `rounds()` (pacing record
+per round), `screen()`, `pixels()`, `frameCost(frames)` and `backdropCache(on)`. Drive real
 clicks with `page.mouse.click(...toClient(x, y))`.
 
 ## 9. Dev hashes
@@ -313,6 +341,90 @@ Only plain `#name` hashes work. The artifact host rejects query strings.
   state presentable, for example by placing things at their home positions in `create()`.
 - `Spring2(x, y)` starts with *target = value*. Call `setTarget()` to send it somewhere.
 - The act backdrops are busy illustrations. The run scene adds a light paper wash
-  (`dim: 0.16`). Navy outlines and saturated fills read well on top of it, pale shapes
-  without outlines do not.
+  (`dim: 0.16`) and the harness adds a stronger per-act figure/ground wash on top (§12).
+  Navy outlines and saturated fills read well on top of it, pale shapes without outlines do
+  not. A prop the same colour as the act wall (coral in Act 3, yellow in Act 2) still needs
+  `propHalo` or a tint swap.
 - Don't play `win`/`whoops` stings yourself, and don't draw the HUD.
+
+## 12. Pacing, variety, figure/ground and reduced motion (what the harness does for you)
+
+**Overtime pacing.** Overtime deals games from a shuffle-bag: every registered game comes up
+once before any repeats, and no game repeats within 4 rounds. In Overtime the harness:
+
+- caps the fuse at `base × 1.25` (`OVERTIME_MAX_SCALE`), whatever `durationScale` says;
+- caps the gag at 1.2 s (win) / 1.5 s (loss) of real time by playing it faster: `update(dt)`
+  gets `dt × ctx.gagSpeed` and `ctx.gagTime` still runs `0 → ctx.gagDuration`, so a gag written
+  against game time just plays quicker. Story and practice timings are unchanged.
+
+Games currently over the cap (clamped in Overtime; owners should cut content at high tempo):
+`keyring` 1.2/1.5/1.75, `numbergoup` 1/1/1.4 (tier 3), `sabotage` 1.15/1.2/1.3 (tier 3). The
+Vitest run prints the live list (`overtimeOverCap(MICROGAMES)`), and the debug overlay shows the
+current round's pace, fuse and gag time.
+
+**Variants.** `ctx.pickVariant(key, count)` returns an index in `0..count-1`:
+
+```ts
+const WISHES = [smile, floor, buses, …];
+const wish = WISHES[ctx.pickVariant('wish', WISHES.length)];
+```
+
+Within one run (a story, an Overtime run, a practice loop) your game never gets the same index
+twice in a row for that key, and every index comes up before one repeats. The result is
+stable for the round (call it again with the same key and get the same answer) and
+deterministic from the round's seed. In tests (`simulate`) with no run it's a pure function of
+the seed. Prefer it over `ctx.rng.pick` for whole-scene variants (wishes, tasks, props).
+
+**Figure/ground.** When `meta.backdrop` is `'act'`, the harness draws a per-act paper wash over
+the backdrop before your `draw()` (`PLAY_WASH` in `src/kit/backdrop.ts`: a uniform part plus a
+stronger band across the busy skyline, y ≈ 110–520; strongest on coral). For an interactive prop
+that still blends in, draw a halo under it:
+
+```ts
+import { propHalo } from '../kit';
+propHalo(g, x, y, w, h);                       // soft paper backing + contact shadow at y + h
+propHalo(g, x, y, w, h, { ground: null, alpha: 0.4, spread: 20 });   // floating, lighter
+```
+
+The wash is tunable in one place (`tunePlayWash('coral', { base, band })`, or `'all'`), so it
+can be dialled down when calmer backdrop art lands. New backdrop images: add them to the
+manifest under the ids in `BACKDROP_SPRITES` (`bg-act1`, `bg-act2`, `bg-act3`, …); the
+composite cache, letterbox bars and WebP build pick them up with no code change.
+
+**Reduced motion.** Handled centrally: `ctx.shake()` is a no-op; `ctx.fx` bursts are thinned to
+about a third (confetti, scraps) or a half (sparks, stars) with calmer launch speeds; gags are
+0.7× as long; the run scene skips its own confetti. Game authors still must, when
+`ctx.reducedMotion` is true: avoid full-screen flashes and rapid pulsing (> 3 Hz) of large
+areas, avoid big camera/stage moves and spins you code yourself, and avoid long screen-filling
+floods you draw yourself (show the end state instead).
+
+## 13. Screen space outside the stage (letterboxing)
+
+The stage stays a fixed 1280×720 logical canvas, scaled to fit, with unchanged input mapping.
+The bars around it are painted with the current scene's act wall/desk colours (sampled from the
+backdrop edges) and paper grain; a scene's `bar` colour picks the theme. For UI drawn in the
+bars (e.g. a portrait HUD), `Stage` (`src/engine/stage.ts`) offers, in CSS px relative to the
+canvas:
+
+| API | |
+| --- | --- |
+| `stage.viewport` | `{ width, height, dpr }` |
+| `stage.stageRect` | `{ x, y, w, h, scale }` where the stage sits (`scale` = CSS px per logical px) |
+| `stage.bars` | `[{ side: 'top' \| 'bottom' \| 'left' \| 'right', x, y, w, h }]` |
+| `stage.screenInfo()` | all of the above plus `portrait` |
+| `stage.addScreenLayer(fn, order?)` | `fn(g, info)` runs every frame after the stage and the bars, with a CSS-px transform and no clip. Returns a remover. |
+| `stage.drawScreen(fn)` | the same, once, now (call after `stage.end()`) |
+| `stage.stageToScreen(x, y)` / `stage.screenToStage(x, y)` | convert points (stage coords may fall outside 0..1280 in the bars) |
+| `stage.barStyle` | override the bars for every scene (a theme name like `'coral'`, or a colour); `null` follows the scene |
+
+HUD data for drawing outside the stage: `MicrogameRun.hud()` returns `{ verb, remaining (1→0),
+timeLeft, duration, burning, phase, outcome, pace }`; do-over tokens come from
+`mode.tokens()`.
+
+## 14. Build notes
+
+`npm run build:artifact` re-encodes every sprite and backdrop to WebP (`scripts/webp.py`, Python
+PIL: sprites q78 with alpha q70, backdrops q68, picked from before/after crops) and packs the
+WebP under the original `.png`/`.jpg` key, so the manifest and the dev server (which serves the
+PNG/JPEG sources in `public/`) are unchanged. The build fails if any PNG/JPEG data URI is left.
+`TUC_NO_WEBP=1` skips the step.
