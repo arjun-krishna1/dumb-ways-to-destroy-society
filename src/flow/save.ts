@@ -15,18 +15,63 @@ export interface SaveData {
   log: string[];
   muted: boolean;
   motion: MotionSetting;
+  /** First run: the title goes straight into Act 1 after the unboxing. */
+  introDone: boolean;
+  /** Lesson cards already read once (afterwards they auto-dismiss). */
+  cardsSeen: string[];
+  /** Log entries opened at least once (the rest wear a NEW tag). */
+  logRead: string[];
+  /** Residents whose arrival has been celebrated in Town. */
+  residentsMet: string[];
+  /** Best story rank index (0 = best), or -1. */
+  bestRank: number;
 }
 
 export const DEFAULT_SAVE: SaveData = {
   v: 1, bestOvertime: 0, storyFinished: false, goodEnding: false, badEnding: false, log: [], muted: false, motion: 'auto',
+  introDone: false, cardsSeen: [], logRead: [], residentsMet: [], bestRank: -1,
 };
+
+const LISTS = ['log', 'cardsSeen', 'logRead', 'residentsMet'] as const;
 
 export class Progress {
   data: SaveData;
   constructor(private store: Store) {
     const raw = store.get<Partial<SaveData>>('save', {});
     this.data = { ...DEFAULT_SAVE, ...(raw && typeof raw === 'object' ? raw : {}), v: 1 };
-    if (!Array.isArray(this.data.log)) this.data.log = [];
+    // copy the lists so the shared DEFAULT_SAVE arrays are never mutated
+    for (const k of LISTS) this.data[k] = Array.isArray(this.data[k]) ? this.data[k].filter((x) => typeof x === 'string') : [];
+    if (!['auto', 'reduced', 'full'].includes(this.data.motion)) this.data.motion = 'auto';
+  }
+
+  /** Adds `id` to a list field; returns true if it was new. */
+  mark(list: (typeof LISTS)[number], id: string): boolean {
+    const arr = this.data[list];
+    if (arr.includes(id)) return false;
+    arr.push(id);
+    this.save();
+    return true;
+  }
+
+  /** Forget everything except the sound and motion settings. */
+  reset(): void {
+    const { muted, motion } = this.data;
+    this.data = { ...DEFAULT_SAVE, log: [], cardsSeen: [], logRead: [], residentsMet: [], muted, motion };
+    this.save();
+  }
+
+  recordRank(rank: number): boolean {
+    if (this.data.bestRank < 0 || rank < this.data.bestRank) {
+      this.data.bestRank = rank;
+      this.save();
+      return true;
+    }
+    return false;
+  }
+
+  /** Unlocked residents not yet welcomed in Town. */
+  newResidents(): Resident[] {
+    return this.residents().filter((x) => x.unlocked && x.r.unlock.kind !== 'start' && !this.data.residentsMet.includes(x.r.id)).map((x) => x.r);
   }
 
   save(): void {

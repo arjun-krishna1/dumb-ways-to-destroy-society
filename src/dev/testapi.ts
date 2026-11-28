@@ -4,6 +4,7 @@
  */
 import type { App, AutoPolicy } from '../flow/app';
 import { MICROGAMES } from '../microgames/registry';
+import * as audioLab from './audiolab';
 
 export interface TestApi {
   ready: boolean;
@@ -19,6 +20,8 @@ export interface TestApi {
   sprites(): number;
   /** Stage → client coordinates (for driving clicks from Playwright). */
   toClient(x: number, y: number): { x: number; y: number };
+  /** Offline renders of the jingle and stings (playtest/audio.mjs). */
+  audioLab: typeof audioLab;
 }
 
 export function installTestApi(app: App): TestApi {
@@ -35,6 +38,7 @@ export function installTestApi(app: App): TestApi {
     route: (h) => app.route(h),
     sprites: () => app.spriteCount,
     toClient: (x, y) => app.stage.toClient(x, y),
+    audioLab,
   };
   (window as unknown as { __tuc: TestApi }).__tuc = api;
   return api;

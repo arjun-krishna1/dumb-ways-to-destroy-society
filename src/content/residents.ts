@@ -40,7 +40,7 @@ export function unlockLabel(u: Unlock): string {
   switch (u.kind) {
     case 'start': return 'Resident';
     case 'overtime': return `Overtime ${u.score}`;
-    case 'story': return 'Finish the story';
+    case 'story': return 'Finish story';
     case 'good-ending': return 'Good ending';
     case 'log-full': return 'Fill the log';
   }

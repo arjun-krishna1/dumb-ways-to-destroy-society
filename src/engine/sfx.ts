@@ -199,6 +199,53 @@ const R: Record<string, Recipe> = {
     INSTRUMENTS.uke(at(v, 0.3), hz(64) * o.pitch, 0.3, 0.8 * o.volume);
     INSTRUMENTS.uke(at(v, 0.3), hz(67) * o.pitch, 0.3, 0.8 * o.volume);
   },
+  /** Something new in the log / town: a glockenspiel sparkle up to a held major-seventh chord. */
+  unlock: (v, o) => {
+    [79, 84, 88, 91].forEach((m, i) => INSTRUMENTS.glock(at(v, i * 0.06), hz(m) * o.pitch, 0.3, 2.6 * o.volume));
+    for (const m of [72, 76, 79, 83]) INSTRUMENTS.glock(at(v, 0.26), hz(m + 12) * o.pitch, 0.6, 1.4 * o.volume);
+    INSTRUMENTS.marimba(at(v, 0.26), hz(72) * o.pitch, 0.4, 0.45 * o.volume);
+  },
+  /** Otto upgrade: three rising uke-and-whistle chords (I – IV – V) and a sweep. */
+  upgrade: (v, o) => {
+    const chords = [[60, 64, 67], [65, 69, 72], [67, 71, 74]];
+    chords.forEach((c, i) => {
+      for (const m of c) INSTRUMENTS.uke(at(v, i * 0.13), hz(m) * o.pitch, 0.2, 0.9 * o.volume);
+      INSTRUMENTS.marimba(at(v, i * 0.13), hz(c[0] - 12) * o.pitch, 0.2, 0.8 * o.volume);
+    });
+    INSTRUMENTS.whistle(at(v, 0.39), hz(84) * o.pitch, 0.3, 0.9 * o.volume);
+    const t = v.t + 0.05;
+    const g = gain(v);
+    env(g, t, 0.06 * o.volume, 0.15, 0.3);
+    const sw = osc(v, 'triangle', 300 * o.pitch, t, t + 0.5, g);
+    sw.frequency.exponentialRampToValueAtTime(1400 * o.pitch, t + 0.42);
+  },
+  /** Tempo up: two quick wood-block hits and a short upward whistle "whip". */
+  faster: (v, o) => {
+    INSTRUMENTS.block(v, 1300 * o.pitch, 0.05, 1.5 * o.volume);
+    INSTRUMENTS.block(at(v, 0.08), 1700 * o.pitch, 0.05, 1.5 * o.volume);
+    const t = v.t + 0.16;
+    const g = gain(v);
+    env(g, t, 0.24 * o.volume, 0.02, 0.2);
+    const s = osc(v, 'sine', 700 * o.pitch, t, t + 0.25, g);
+    s.frequency.exponentialRampToValueAtTime(2100 * o.pitch, t + 0.18);
+  },
+  /** A do-over token pops off and rolls away: pop, then three falling ticks. */
+  token: (v, o) => {
+    blip(v, 'sine', 500 * o.pitch, 1500 * o.pitch, 0.07, 0.42 * o.volume);
+    [0, 1, 2].forEach((i) => INSTRUMENTS.block(at(v, 0.12 + i * 0.09 + i * i * 0.02), (1200 - i * 220) * o.pitch, 0.05, (1.4 - i * 0.3) * o.volume));
+  },
+  /** Good ending: a bright cadence (IV – V – I) with a whistle on top and a cymbal-ish shimmer. */
+  fanfare: (v, o) => {
+    const seq: [number[], number, number][] = [[[65, 69, 72], 0, 0.22], [[67, 71, 74], 0.22, 0.22], [[72, 76, 79], 0.44, 0.8]];
+    for (const [c, dt, len] of seq) {
+      for (const m of c) INSTRUMENTS.uke(at(v, dt), hz(m) * o.pitch, len, 0.95 * o.volume);
+      INSTRUMENTS.marimba(at(v, dt), hz(c[0] - 12) * o.pitch, len, 0.9 * o.volume);
+    }
+    INSTRUMENTS.whistle(at(v, 0.0), hz(81) * o.pitch, 0.2, 0.8 * o.volume);
+    INSTRUMENTS.whistle(at(v, 0.22), hz(83) * o.pitch, 0.2, 0.8 * o.volume);
+    INSTRUMENTS.whistle(at(v, 0.44), hz(84) * o.pitch, 0.7, 0.9 * o.volume);
+    noiseBurst(at(v, 0.44), 'highpass', 6000, 9000, 0.7, 0.05 * o.volume);
+  },
   whoops: (v, o) => {
     // slide whistle falling, then a soft low boing
     const t = v.t;
@@ -230,6 +277,7 @@ export const SFX_NAMES = [
   'click', 'tick', 'hover', 'tap', 'grab', 'drop', 'pop', 'snap', 'whoosh', 'swish', 'boing', 'spring', 'thud',
   'ding', 'buzz', 'wrong', 'clink', 'paper', 'tape', 'stamp', 'squeak', 'zap', 'powerdown', 'powerup', 'zzz',
   'alert', 'alarm', 'bell', 'laugh', 'cheer', 'gasp', 'fuse', 'sparkle', 'count', 'go', 'win', 'whoops',
+  'unlock', 'upgrade', 'faster', 'token', 'fanfare',
 ] as const;
 export type SfxName = (typeof SFX_NAMES)[number];
 
