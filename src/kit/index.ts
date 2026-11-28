@@ -12,3 +12,4 @@ export { ease, lerp, clamp, invLerp, remap, smoothstep, damp, approach, pulse, p
 export type { Vec, Ease } from '../engine/tween';
 export { Timeline } from '../engine/timeline';
 export { W, H } from '../engine/stage';
+export * from './sprite';

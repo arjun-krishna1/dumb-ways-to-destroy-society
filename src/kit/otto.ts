@@ -159,7 +159,8 @@ export function drawOtto(g: G, o: OttoOptions): OttoRig {
   g.arc(r * 0.04, r * 0.07, r, 0, Math.PI * 2);
   g.fill();
   if (bodySprite) {
-    g.drawImage(bodySprite.img, -r - lw / 2, -r - lw / 2, 2 * r + lw, 2 * r + lw);
+    const k = (2 * r + lw) / (Math.max(bodySprite.w, bodySprite.h) - 4);
+    g.drawImage(bodySprite.img, -(bodySprite.w * k) / 2, -(bodySprite.h * k) / 2, bodySprite.w * k, bodySprite.h * k);
   } else {
     bodyPath(g, r, seed);
     const gr = g.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.1, 0, 0, r * 1.05);
@@ -203,7 +204,10 @@ export function drawOtto(g: G, o: OttoOptions): OttoRig {
   g.save();
   bodyPath(g, r * 0.995, seed);
   g.clip();
-  if (visorSprite) g.drawImage(visorSprite.img, -r * 1.0, vy - r * 0.27, r * 2.0, r * 0.54);
+  if (visorSprite) {
+    const vw = r * 2 * 0.97, vh = (vw * visorSprite.h) / visorSprite.w;
+    g.drawImage(visorSprite.img, -vw / 2, vy - vh / 2, vw, vh);
+  }
   else {
     g.beginPath();
     g.moveTo(-r * 1.02, vy);

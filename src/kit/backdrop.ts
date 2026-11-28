@@ -20,7 +20,21 @@ export interface BackdropOptions {
   plain?: boolean;
   /** y of the desk edge (default 540). */
   ground?: number;
+  /** Use this backdrop sprite id instead of the theme's (e.g. 'bg-title'). */
+  sprite?: string;
+  /** 0..1 paper wash over the backdrop so gameplay reads on top of busy art. */
+  dim?: number;
 }
+
+/** Backdrop sprite ids from public/assets/manifest.json, per theme. */
+export const BACKDROP_SPRITES: Record<ActTheme, string[]> = {
+  mint: ['bg-act1', 'backdrop-mint'],
+  yellow: ['bg-act2', 'backdrop-yellow'],
+  coral: ['bg-act3', 'backdrop-coral'],
+  sky: ['bg-ending-good', 'backdrop-sky'],
+  night: ['bg-ending-bad', 'backdrop-night'],
+  paper: ['backdrop-paper'],
+};
 
 type Layer = HTMLCanvasElement | OffscreenCanvas;
 const cache = new Map<string, Layer>();
@@ -59,7 +73,7 @@ export function drawBackdrop(g: G, theme: ActTheme, o: BackdropOptions = {}): vo
   const t = o.t ?? 0;
   const pan = o.pan ?? 0;
   const ground = o.ground ?? GROUND_Y;
-  const sprite = sprites.first(`backdrop-${theme}`, `backdrop_${theme}`);
+  const sprite = o.sprite ? sprites.get(o.sprite) : sprites.first(...BACKDROP_SPRITES[theme]);
   if (sprite) {
     g.drawImage(sprite.img, 0, 0, W, H);
   } else {
@@ -70,10 +84,14 @@ export function drawBackdrop(g: G, theme: ActTheme, o: BackdropOptions = {}): vo
       if (sky) g.drawImage(sky as CanvasImageSource, -pan * 0.25 - 20, 0, W + 40, H);
     }
   }
-  drawClouds(g, theme, t, pan, ground);
   if (!sprite) {
+    drawClouds(g, theme, t, pan, ground);
     const desk = layer(`desk-${theme}-${ground}`, (c) => paintDesk(c, theme, ground));
     if (desk) g.drawImage(desk as CanvasImageSource, 0, 0, W, H);
+  }
+  if (o.dim) {
+    g.fillStyle = theme === 'night' ? `rgba(15,18,38,${o.dim})` : `rgba(255,250,235,${o.dim})`;
+    g.fillRect(0, 0, W, H);
   }
 }
 

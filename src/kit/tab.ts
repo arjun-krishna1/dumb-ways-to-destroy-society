@@ -162,7 +162,12 @@ export function drawTab(g: G, o: TabOptions): TabRig {
   }
 
   if (sprite) {
-    g.drawImage(sprite.img, -h - lw / 2, -s - lw / 2, s + lw, s + lw);
+    // sprite = body + dog-ear + outline, 2px padding, bottom-centre anchored
+    const kx = (s + lw) / (sprite.w - 4), ky = (s + lw) / (sprite.h - 4);
+    const dw = sprite.w * kx, dh = sprite.h * ky;
+    g.fillStyle = 'rgba(27,33,64,0.13)';
+    g.fillRect(-h + s * 0.03, -s + s * 0.05, s, s);
+    g.drawImage(sprite.img, -dw / 2, lw / 2 + 2 * ky - dh, dw, dh);
   } else {
     // lifted-paper shadow
     g.save();

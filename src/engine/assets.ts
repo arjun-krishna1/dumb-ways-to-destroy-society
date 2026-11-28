@@ -7,7 +7,8 @@
  *   { "sprites": { "otto-body": "sprites/otto-body.png", ... } }
  *   { "sprites": { "otto-body": { "file": "sprites/otto-body.png", "w": 512, "h": 512, "anchor": [0.5, 0.5] } } }
  *   { "sprites": [ { "id": "otto-body", "file": "...", ... } ] }
- *   or the same without the outer "sprites" key.
+ *   { "assets": [ { "id": "otto-body", "file": "sprites/otto-body.png", "width": 505, "anchor": {"x":0.5,"y":0.5} } ] }  (current art pipeline)
+ *   or the same without the outer key. `file` is relative to public/assets/.
  */
 export interface Sprite {
   id: string;
@@ -26,7 +27,7 @@ const manifests = import.meta.glob('../../public/assets/manifest.json', { eager:
 export function readManifest(raw: unknown): Entry[] {
   if (!raw || typeof raw !== 'object') return [];
   const root = raw as Record<string, unknown>;
-  const body = (root.sprites ?? root) as unknown;
+  const body = (root.sprites ?? root.assets ?? root) as unknown;
   const out: Entry[] = [];
   const add = (id: string, v: unknown) => {
     if (typeof v === 'string') out.push({ id, file: v });
@@ -46,7 +47,8 @@ export function readManifest(raw: unknown): Entry[] {
   if (Array.isArray(body)) body.forEach((v, i) => add(String((v as { id?: unknown })?.id ?? i), v));
   else if (body && typeof body === 'object')
     for (const [k, v] of Object.entries(body as Record<string, unknown>)) {
-      if (k === 'version' || k === 'generated' || k === 'meta') continue;
+      if (typeof v !== 'object' && typeof v !== 'string') continue;
+      if (k === 'version' || k === 'generated' || k === 'meta' || k === 'note') continue;
       add(k, v);
     }
   return out.filter((e) => /\.(png|webp|jpe?g)$/i.test(e.file));
