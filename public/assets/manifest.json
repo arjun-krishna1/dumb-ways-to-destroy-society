@@ -39,7 +39,7 @@
    "id": "tab-coral",
    "kind": "character",
    "file": "sprites/tab-coral.png",
-   "width": 260,
+   "width": 261,
    "height": 250,
    "anchor": {
     "x": 0.5,
@@ -50,8 +50,8 @@
    "id": "tab-lilac",
    "kind": "character",
    "file": "sprites/tab-lilac.png",
-   "width": 260,
-   "height": 249,
+   "width": 261,
+   "height": 250,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -61,8 +61,8 @@
    "id": "tab-mint",
    "kind": "character",
    "file": "sprites/tab-mint.png",
-   "width": 260,
-   "height": 250,
+   "width": 261,
+   "height": 251,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -72,8 +72,8 @@
    "id": "tab-navy",
    "kind": "character",
    "file": "sprites/tab-navy.png",
-   "width": 260,
-   "height": 249,
+   "width": 262,
+   "height": 251,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -83,8 +83,8 @@
    "id": "tab-white",
    "kind": "character",
    "file": "sprites/tab-white.png",
-   "width": 260,
-   "height": 249,
+   "width": 263,
+   "height": 252,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -204,8 +204,8 @@
    "id": "prop-bell",
    "kind": "prop",
    "file": "sprites/prop-bell.png",
-   "width": 132,
-   "height": 131,
+   "width": 128,
+   "height": 132,
    "anchor": {
     "x": 0.5,
     "y": 0.0
@@ -248,8 +248,8 @@
    "id": "prop-button-pressed",
    "kind": "prop",
    "file": "sprites/prop-button-pressed.png",
-   "width": 196,
-   "height": 108,
+   "width": 192,
+   "height": 106,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -292,7 +292,7 @@
    "id": "prop-chair",
    "kind": "prop",
    "file": "sprites/prop-chair.png",
-   "width": 141,
+   "width": 127,
    "height": 196,
    "anchor": {
     "x": 0.5,
@@ -410,11 +410,22 @@
    }
   },
   {
+   "id": "prop-crown",
+   "kind": "prop",
+   "file": "sprites/prop-crown.png",
+   "width": 132,
+   "height": 103,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   }
+  },
+  {
    "id": "prop-curtain",
    "kind": "prop",
    "file": "sprites/prop-curtain.png",
    "width": 324,
-   "height": 287,
+   "height": 283,
    "anchor": {
     "x": 0.5,
     "y": 0.0
@@ -446,8 +457,8 @@
    "id": "prop-door-c",
    "kind": "prop",
    "file": "sprites/prop-door-c.png",
-   "width": 278,
-   "height": 324,
+   "width": 279,
+   "height": 325,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -501,7 +512,7 @@
    "id": "prop-front-door",
    "kind": "prop",
    "file": "sprites/prop-front-door.png",
-   "width": 248,
+   "width": 275,
    "height": 388,
    "anchor": {
     "x": 0.5,
@@ -514,6 +525,28 @@
    "file": "sprites/prop-fulcrum.png",
    "width": 196,
    "height": 148,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   }
+  },
+  {
+   "id": "prop-gate-closed",
+   "kind": "prop",
+   "file": "sprites/prop-gate-closed.png",
+   "width": 516,
+   "height": 318,
+   "anchor": {
+    "x": 0.5,
+    "y": 1.0
+   }
+  },
+  {
+   "id": "prop-gate-open",
+   "kind": "prop",
+   "file": "sprites/prop-gate-open.png",
+   "width": 592,
+   "height": 318,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -567,7 +600,7 @@
    "id": "prop-hat-coral",
    "kind": "prop",
    "file": "sprites/prop-hat-coral.png",
-   "width": 110,
+   "width": 107,
    "height": 132,
    "anchor": {
     "x": 0.5,
@@ -579,7 +612,7 @@
    "kind": "prop",
    "file": "sprites/prop-hat-machine.png",
    "width": 388,
-   "height": 386,
+   "height": 303,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -589,7 +622,7 @@
    "id": "prop-hat-mint",
    "kind": "prop",
    "file": "sprites/prop-hat-mint.png",
-   "width": 111,
+   "width": 107,
    "height": 132,
    "anchor": {
     "x": 0.5,
@@ -600,7 +633,7 @@
    "id": "prop-hat-yellow",
    "kind": "prop",
    "file": "sprites/prop-hat-yellow.png",
-   "width": 108,
+   "width": 107,
    "height": 132,
    "anchor": {
     "x": 0.5,
@@ -613,6 +646,50 @@
    "file": "sprites/prop-key-box.png",
    "width": 196,
    "height": 153,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "id": "prop-key-coral",
+   "kind": "prop",
+   "file": "sprites/prop-key-coral.png",
+   "width": 78,
+   "height": 132,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "id": "prop-key-mint",
+   "kind": "prop",
+   "file": "sprites/prop-key-mint.png",
+   "width": 77,
+   "height": 132,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "id": "prop-key-ring",
+   "kind": "prop",
+   "file": "sprites/prop-key-ring.png",
+   "width": 164,
+   "height": 164,
+   "anchor": {
+    "x": 0.5,
+    "y": 0.5
+   }
+  },
+  {
+   "id": "prop-key-yellow",
+   "kind": "prop",
+   "file": "sprites/prop-key-yellow.png",
+   "width": 77,
+   "height": 132,
    "anchor": {
     "x": 0.5,
     "y": 0.5
@@ -656,7 +733,7 @@
    "kind": "prop",
    "file": "sprites/prop-mask-band.png",
    "width": 196,
-   "height": 91,
+   "height": 84,
    "anchor": {
     "x": 0.5,
     "y": 0.5
@@ -710,7 +787,7 @@
    "id": "prop-padlock",
    "kind": "prop",
    "file": "sprites/prop-padlock.png",
-   "width": 108,
+   "width": 110,
    "height": 132,
    "anchor": {
     "x": 0.5,
@@ -832,7 +909,7 @@
    "kind": "prop",
    "file": "sprites/prop-table.png",
    "width": 292,
-   "height": 184,
+   "height": 191,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -876,7 +953,7 @@
    "kind": "prop",
    "file": "sprites/prop-tray.png",
    "width": 324,
-   "height": 107,
+   "height": 83,
    "anchor": {
     "x": 0.5,
     "y": 1.0
@@ -911,7 +988,7 @@
    "width": 425,
    "height": 222,
    "anchor": {
-    "x": 0.5,
+    "x": 0.496,
     "y": 1.0
    }
   },
@@ -922,7 +999,7 @@
    "width": 516,
    "height": 404,
    "anchor": {
-    "x": 0.5,
+    "x": 0.493,
     "y": 1.0
    }
   },
@@ -963,8 +1040,8 @@
    "id": "ui-token-empty",
    "kind": "ui",
    "file": "sprites/ui-token-empty.png",
-   "width": 131,
-   "height": 132,
+   "width": 133,
+   "height": 134,
    "anchor": {
     "x": 0.5,
     "y": 0.5

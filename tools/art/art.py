@@ -241,17 +241,23 @@ def find_pieces(alpha, cell=4, merge=3, min_area=250):
 
 
 def assign_pieces(pieces, rows, outputs):
-    """Match pieces to declared slots (grid cell centres, or an output's explicit 'at')
-    by the permutation with the least total squared distance."""
+    """Match pieces to declared slots by the permutation with the least total
+    squared distance. Slots are grid-cell centres, or an output's explicit 'at'
+    centre; an output with 'parts' (a list of centres) takes several pieces that
+    are merged into one sprite (e.g. a gate whose two doors are drawn apart).
+    Returns one merged piece per output, or None on a count mismatch."""
     from itertools import permutations
-    slots = []
+    cells = []
     nr = len(rows)
     for r, count in enumerate(rows):
         for c in range(count):
-            slots.append(((c + 0.5) / count, (r + 0.5) / nr))
+            cells.append(((c + 0.5) / count, (r + 0.5) / nr))
+    slots, owner = [], []
     for i, o in enumerate(outputs):
-        if "at" in o:
-            slots[i] = tuple(o["at"])
+        centres = o.get("parts") or [o.get("at") or cells[i]]
+        for c in centres:
+            slots.append(tuple(c))
+            owner.append(i)
     n = len(slots)
     if len(pieces) != n:
         return None
@@ -265,7 +271,18 @@ def assign_pieces(pieces, rows, outputs):
                 break
         else:
             best, best_perm = c, perm
-    return [pieces[i] for i in best_perm]
+    merged = [None] * len(outputs)
+    for s_i, p_i in enumerate(best_perm):
+        p = pieces[p_i]
+        o = owner[s_i]
+        if merged[o] is None:
+            merged[o] = dict(p)
+        else:
+            m = merged[o]
+            m["mask"] = m["mask"] | p["mask"]
+            b1, b2 = m["bbox"], p["bbox"]
+            m["bbox"] = (min(b1[0], b2[0]), min(b1[1], b2[1]), max(b1[2], b2[2]), max(b1[3], b2[3]))
+    return merged
 
 
 # --------------------------------------------------------------------------- output
@@ -299,6 +316,7 @@ def process_sheet(cfg, job, assets, report):
     colour = unmix(rgb, alpha, bg)
     pieces = find_pieces(alpha, merge=job.get("merge", 3), min_area=job.get("min_area", 250))
     outs = job["outputs"]
+    expected = sum(len(o.get("parts") or [0]) for o in outs)
     ordered = assign_pieces(pieces, job["rows"], outs)
     os.makedirs(DEBUG, exist_ok=True)
     dbg = Image.fromarray((np.stack([alpha] * 3, -1) * 255).astype(np.uint8))
@@ -308,10 +326,11 @@ def process_sheet(cfg, job, assets, report):
         dd.text((p["bbox"][0] + 4, p["bbox"][1] + 4), str(i), fill=(255, 0, 0))
     dbg.save(os.path.join(DEBUG, f"{job['id']}.png"))
     if ordered is None:
-        report.append(f"FAIL {job['id']}: found {len(pieces)} pieces, expected {len(outs)} (see raw/debug/{job['id']}.png)")
+        report.append(f"FAIL {job['id']}: found {len(pieces)} pieces, expected {expected} (see raw/debug/{job['id']}.png)")
         return
     rgba = np.dstack([colour, alpha * 255]).astype(np.uint8)
     scale_uniform = None
+    scales = {}
     for out, p in zip(outs, ordered):
         x0, y0, x1, y1 = p["bbox"]
         a = np.where(p["mask"], alpha, 0.0)[y0:y1, x0:x1]
@@ -323,8 +342,11 @@ def process_sheet(cfg, job, assets, report):
             if scale_uniform is None:
                 scale_uniform = out["size"] / max(w, h)
             s = scale_uniform
+        elif "same_scale_as" in out:
+            s = scales[out["same_scale_as"]]
         else:
             s = out["size"] / max(w, h)
+        scales[out["id"]] = s
         nw, nh = max(1, round(w * s)), max(1, round(h * s))
         piece = resize_rgba(piece, (nw, nh))
         padpx = 2
@@ -454,7 +476,7 @@ def contact_sheet(items):
             td.line((ax, ay - 4, ax, ay + 4), fill=(0, 160, 255), width=2)
             sheet.paste(tile.convert("RGB"), (x + k * cell, yy))
         d.text((x, yy + cell + 4), f"{a['id']} {a['width']}x{a['height']}", fill=(0, 0, 0), font=font)
-    sheet.save(os.path.join(ART, "contact-sheet.png"), optimize=True)
+    sheet.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(os.path.join(ART, "contact-sheet.png"), optimize=True)
 
 
 def update_raw_gitignore():
@@ -476,9 +498,9 @@ def write_readme_table(cfg, items):
     uses = {}
     for j in cfg["jobs"]:
         if j["type"] == "backdrop":
-            uses[j["id"]] = (j["id"], j["scene"].split(":")[0][:90])
+            uses[j["id"]] = (j["id"], j.get("use", ""))
         for o in j.get("outputs", []):
-            uses[o["id"]] = (j["id"], o.get("use") or o["desc"].split(":")[-1].strip()[:90])
+            uses[o["id"]] = (j["id"], o.get("use", ""))
     rows = ["| id | kind | size (px, 2x) | anchor | job | what it is |", "| --- | --- | --- | --- | --- | --- |"]
     for a in items:
         job, use = uses.get(a["id"], ("?", ""))

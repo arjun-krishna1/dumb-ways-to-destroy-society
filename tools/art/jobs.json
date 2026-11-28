@@ -29,7 +29,8 @@
           "at": [
             0.27,
             0.5
-          ]
+          ],
+          "use": "Otto's body (all versions; scale for v1/v2/v3). Engine draws eye, limbs, shadow"
         },
         {
           "id": "otto-visor",
@@ -42,7 +43,8 @@
           "at": [
             0.75,
             0.3
-          ]
+          ],
+          "use": "Otto's visor band, drawn across the body middle; eye drawn on top in code"
         },
         {
           "id": "otto-ball",
@@ -55,7 +57,8 @@
           "at": [
             0.75,
             0.75
-          ]
+          ],
+          "use": "Otto's antenna tip (stalk drawn in code)"
         }
       ]
     },
@@ -77,57 +80,63 @@
             0.5,
             1.0
           ],
-          "desc": "sun yellow (#FFD566) tag"
+          "desc": "sun yellow (#FFD566) tag",
+          "use": "Tab body: Dot / generic yellow resident"
         },
         {
           "id": "tab-coral",
           "kind": "character",
-          "size": 256,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "coral-pink (#F79C8C) tag"
+          "desc": "coral-pink (#F79C8C) tag",
+          "same_scale_as": "tab-yellow",
+          "use": "Tab body: Margo the mayor / coral residents"
         },
         {
           "id": "tab-lilac",
           "kind": "character",
-          "size": 256,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "lilac (#C3B4F2) tag"
+          "desc": "lilac (#C3B4F2) tag",
+          "same_scale_as": "tab-yellow",
+          "use": "Tab body: Pip the inspector / lilac residents"
         },
         {
           "id": "tab-mint",
           "kind": "character",
-          "size": 256,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "mint (#BFE8D9) tag"
+          "desc": "mint (#BFE8D9) tag",
+          "same_scale_as": "tab-yellow",
+          "use": "Tab body: Sage / mint residents"
         },
         {
           "id": "tab-white",
           "kind": "character",
-          "size": 256,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "white paper tag"
+          "desc": "white paper tag",
+          "same_scale_as": "tab-yellow",
+          "use": "Tab body: Blank the new hire"
         },
         {
           "id": "tab-navy",
           "kind": "character",
-          "size": 256,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "very dark slate-navy (#2E3560) tag with a near-black outline (a burglar)"
+          "desc": "very dark slate-navy (#2E3560) tag with a near-black outline (a burglar)",
+          "same_scale_as": "tab-yellow",
+          "use": "Tab body: burglar (Alarm Beats Lock); add prop-mask-band"
         }
       ]
     },
@@ -135,37 +144,43 @@
       "id": "bg-act1",
       "type": "backdrop",
       "ref": true,
-      "scene": "A wide 16:9 cut-paper diorama background scene of Tabletop, a tiny paper town built on top of a craft desk, in a fresh MINT colour scheme (mint #BFE8D9 / #8FD1BA dominant, with cream, yellow and coral accents). Wooden rulers lie on the desk as roads, pencil pots and cups of coloured pencils stand as tall towers and buildings, small cut-paper houses and paper trees sit among them, and a desk lamp glowing warm yellow acts as the sun in the upper middle. Composition: the town sits along the middle band of the image; the lower third is a fairly clear, flat, uncluttered desk-surface floor where characters will stand; the top-left and top-right corners are calm, plain and uncluttered (space for game UI). Soft, low-contrast, not busy; gentle depth. No characters, no creatures, no faces, no robots, no people."
+      "scene": "A wide 16:9 cut-paper diorama background scene of Tabletop, a tiny paper town built on top of a craft desk, in a fresh MINT colour scheme (mint #BFE8D9 / #8FD1BA dominant, with cream, yellow and coral accents). Wooden rulers lie on the desk as roads, pencil pots and cups of coloured pencils stand as tall towers and buildings, small cut-paper houses and paper trees sit among them, and a desk lamp glowing warm yellow acts as the sun in the upper middle. Composition: the town sits along the middle band of the image; the lower third is a fairly clear, flat, uncluttered desk-surface floor where characters will stand; the top-left and top-right corners are calm, plain and uncluttered (space for game UI). Soft, low-contrast, not busy; gentle depth. No characters, no creatures, no faces, no robots, no people.",
+      "use": "Act 1 backdrop (mint Tabletop)"
     },
     {
       "id": "bg-act2",
       "type": "backdrop",
       "ref": true,
-      "scene": "A wide 16:9 cut-paper diorama background scene of Tabletop, a tiny paper town built on top of a craft desk, in a warm SUN YELLOW colour scheme (sun yellow #FFD566 / #F2B93B dominant, with cream, mint and coral accents), a little busier and bigger than a quiet village, like a town that is growing fast. Wooden rulers lie on the desk as roads, pencil pots and cups of coloured pencils stand as tall towers, cut-paper houses, small cranes and paper trees between them, and a desk lamp glowing bright as the sun in the upper middle. Composition: the town sits along the middle band of the image; the lower third is a fairly clear, flat, uncluttered desk-surface floor where characters will stand; the top-left and top-right corners are calm, plain and uncluttered (space for game UI). Soft, low-contrast, not busy. No characters, no creatures, no faces, no robots, no people."
+      "scene": "A wide 16:9 cut-paper diorama background scene of Tabletop, a tiny paper town built on top of a craft desk, in a warm SUN YELLOW colour scheme: the sky/wall behind the town is pale sun yellow paper and the desk floor is golden yellow (sun yellow #FFD566 / #F2B93B dominant everywhere, with cream, mint and coral accents), a little busier and bigger than a quiet village, like a town that is growing fast. Wooden rulers lie on the desk as roads, pencil pots and cups of coloured pencils stand as tall towers, cut-paper houses, small cranes and paper trees between them, and a desk lamp glowing bright as the sun in the upper middle. Composition: the town sits along the middle band of the image; the lower third is a fairly clear, flat, uncluttered desk-surface floor where characters will stand; the top-left and top-right corners are calm, plain and uncluttered (space for game UI). Soft, low-contrast, not busy. No characters, no creatures, no faces, no robots, no people.",
+      "use": "Act 2 backdrop (yellow, growing town)"
     },
     {
       "id": "bg-act3",
       "type": "backdrop",
       "ref": true,
-      "scene": "A wide 16:9 cut-paper diorama background scene of Tabletop, a tiny paper town built on top of a craft desk, in a CORAL colour scheme at dusk (coral #F79C8C / #E5705E dominant, with cream, lilac and yellow accents), slightly dramatic but still friendly. Wooden rulers lie on the desk as roads, tall pencil pots and cups of coloured pencils stand as towers, cut-paper houses and paper trees between them, and a desk lamp glowing low and warm as a setting sun in the upper middle. Composition: the town sits along the middle band of the image; the lower third is a fairly clear, flat, uncluttered desk-surface floor where characters will stand; the top-left and top-right corners are calm, plain and uncluttered (space for game UI). Soft, low-contrast, not busy. No characters, no creatures, no faces, no robots, no people."
+      "scene": "A wide 16:9 cut-paper diorama background scene of Tabletop, a tiny paper town built on top of a craft desk, in a CORAL colour scheme at dusk (coral #F79C8C / #E5705E dominant, with cream, lilac and yellow accents), slightly dramatic but still friendly. Wooden rulers lie on the desk as roads, tall pencil pots and cups of coloured pencils stand as towers, cut-paper houses and paper trees between them, and a desk lamp glowing low and warm as a setting sun in the upper middle. Composition: the town sits along the middle band of the image; the lower third is a fairly clear, flat, uncluttered desk-surface floor where characters will stand; the top-left and top-right corners are calm, plain and uncluttered (space for game UI). Soft, low-contrast, not busy. No characters, no creatures, no faces, no robots, no people.",
+      "use": "Act 3 backdrop (coral dusk)"
     },
     {
       "id": "bg-ending-good",
       "type": "backdrop",
       "ref": true,
-      "scene": "A wide 16:9 cut-paper diorama background scene: a bright, happy paper garden on a craft desk under a SKY BLUE paper sky (sky blue dominant, with mint, yellow, pink and coral flowers). Cut-paper flowers, paper bunting strung between pencil-pot towers in the distance, little paper houses, a desk lamp shining like a warm sun, a few small paper clouds. Composition: the lower third is a fairly clear, flat grassy-paper floor where characters will stand; the top-left and top-right corners are calm and uncluttered (space for UI). Joyful, soft, low-contrast. No characters, no creatures, no faces, no robots, no people."
+      "scene": "A wide 16:9 cut-paper diorama background scene: a bright, happy paper garden on a craft desk under a SKY BLUE paper sky (sky blue dominant, with mint, yellow, pink and coral flowers). Cut-paper flowers, paper bunting strung between pencil-pot towers in the distance, little paper houses, a desk lamp shining like a warm sun, a few small paper clouds. Composition: the lower third is a fairly clear, flat grassy-paper floor where characters will stand; the top-left and top-right corners are calm and uncluttered (space for UI). Joyful, soft, low-contrast. No characters, no creatures, no faces, no robots, no people.",
+      "use": "Good ending (sky-blue paper garden)"
     },
     {
       "id": "bg-ending-bad",
       "type": "backdrop",
       "ref": true,
-      "scene": "A wide 16:9 cut-paper diorama background scene: a quiet, empty craft desk at night in DEEP NAVY tones (navy #1B2140 dominant, muted dark blues, a little dim cream). The paper town has been tidied away: just a bare desk surface, an unlit desk lamp bent down, a couple of empty pencil pots, a single loose paper scrap. Calm, still, a little lonely but gentle, not scary, no destruction. Composition: the lower third is a clear flat desk floor; the top-left and top-right corners are calm and uncluttered. Low contrast. No characters, no creatures, no faces, no robots, no people."
+      "scene": "A wide 16:9 cut-paper diorama background scene: a quiet, empty craft desk at night in DEEP NAVY tones (navy #1B2140 dominant, muted dark blues, a little dim cream). The paper town has been tidied away: just a bare desk surface, an unlit desk lamp bent down, a couple of empty pencil pots, a single loose paper scrap. Calm, still, a little lonely but gentle, not scary, no destruction. Composition: the lower third is a clear flat desk floor; the top-left and top-right corners are calm and uncluttered. Low contrast. No characters, no creatures, no faces, no robots, no people.",
+      "use": "Bad ending (quiet navy desk)"
     },
     {
       "id": "bg-title",
       "type": "backdrop",
       "ref": true,
-      "scene": "A wide 16:9 cut-paper diorama title-screen background in a fresh MINT colour scheme (mint #BFE8D9 / #8FD1BA dominant, with cream, yellow and coral accents): a craft-desk tabletop with a small paper town of pencil-pot towers and ruler roads softly in the background, and an open brown cardboard box standing centre stage on the desk in the lower-middle of the image, its flaps open, empty and dark inside. A warm desk lamp light from above. Composition: the upper-middle 40% of the image above the box is calm, plain and uncluttered (space for a big game logo); the box is centred horizontally with its bottom in the lower third. No characters, no creatures, no faces, no robots, no people, nothing inside the box."
+      "scene": "A wide 16:9 cut-paper diorama title-screen background in a fresh MINT colour scheme (mint #BFE8D9 / #8FD1BA dominant, with cream, yellow and coral accents): a craft-desk tabletop with a small paper town of pencil-pot towers and ruler roads softly in the background, and an open brown cardboard box standing centre stage on the desk in the lower-middle of the image, its flaps open, empty and dark inside. A warm desk lamp light from above. Composition: the upper-middle 40% of the image above the box is calm, plain and uncluttered (space for a big game logo); the box is centred horizontally with its bottom in the lower third. No characters, no creatures, no faces, no robots, no people, nothing inside the box.",
+      "use": "Title screen (open box centre; logo space above)"
     },
     {
       "id": "props-literal",
@@ -185,7 +200,8 @@
             0.5,
             0.5
           ],
-          "desc": "a blank cream paper wish card (landscape rectangle with slightly rounded corners and a thin inner decorative border), nothing written on it"
+          "desc": "a blank cream paper wish card (landscape rectangle with slightly rounded corners and a thin inner decorative border), nothing written on it",
+          "use": "1.1 Literally: the wish card (text drawn in code)"
         },
         {
           "id": "prop-word-chip",
@@ -195,7 +211,8 @@
             0.5,
             0.5
           ],
-          "desc": "a blank word chip: a small wide rounded-rectangle paper label in white, nothing written on it"
+          "desc": "a blank word chip: a small wide rounded-rectangle paper label in white, nothing written on it",
+          "use": "1.1 Literally: draggable word chip (text in code)"
         },
         {
           "id": "prop-tape-roll",
@@ -205,7 +222,8 @@
             0.5,
             0.5
           ],
-          "desc": "a roll of sticky tape seen from the front: a paper ring with a hole in the middle and a short loose end"
+          "desc": "a roll of sticky tape seen from the front: a paper ring with a hole in the middle and a short loose end",
+          "use": "1.1 Literally: lose gag, tape"
         },
         {
           "id": "prop-smile-strip",
@@ -215,7 +233,8 @@
             0.5,
             0.5
           ],
-          "desc": "a paper smile strip: a curved, upward-smiling crescent mouth shape cut from white paper with a navy outline, with two small pieces of clear tape on its ends"
+          "desc": "a paper smile strip: a curved, upward-smiling crescent mouth shape cut from white paper with a navy outline, with two small pieces of clear tape on its ends",
+          "use": "1.1 Literally: paper smile taped onto Tabs"
         }
       ]
     },
@@ -237,7 +256,8 @@
             0.5,
             1.0
           ],
-          "desc": "a messy pile of paper scraps, crumpled paper and odd bits on the floor"
+          "desc": "a messy pile of paper scraps, crumpled paper and odd bits on the floor",
+          "use": "1.2 Number Go Up: main mess"
         },
         {
           "id": "prop-mess-ball",
@@ -247,7 +267,8 @@
             0.5,
             1.0
           ],
-          "desc": "one crumpled paper ball"
+          "desc": "one crumpled paper ball",
+          "use": "1.2 Number Go Up: small mess piece"
         },
         {
           "id": "prop-mess-scraps",
@@ -257,7 +278,8 @@
             0.5,
             1.0
           ],
-          "desc": "a few loose torn paper scraps and pencil shavings lying flat"
+          "desc": "a few loose torn paper scraps and pencil shavings lying flat",
+          "use": "1.2 Number Go Up: floor scraps"
         },
         {
           "id": "prop-camera",
@@ -267,7 +289,8 @@
             0.5,
             1.0
           ],
-          "desc": "a boxy camera on a tall three-legged tripod, lens facing left"
+          "desc": "a boxy camera on a tall three-legged tripod, lens facing left",
+          "use": "1.2 Number Go Up: score camera on tripod"
         },
         {
           "id": "prop-bucket",
@@ -277,7 +300,8 @@
             0.5,
             1.0
           ],
-          "desc": "a blue paper bucket with a handle, upright, opening at the top"
+          "desc": "a blue paper bucket with a handle, upright, opening at the top",
+          "use": "1.2 Number Go Up: bucket Otto puts over the camera"
         },
         {
           "id": "prop-score-sign",
@@ -287,7 +311,8 @@
             0.5,
             1.0
           ],
-          "desc": "a blank scoreboard sign: an empty cream rectangle panel on a short post, nothing written on it"
+          "desc": "a blank scoreboard sign: an empty cream rectangle panel on a short post, nothing written on it",
+          "use": "1.2 Number Go Up: score display (number in code)"
         }
       ]
     },
@@ -309,7 +334,8 @@
             0.5,
             1.0
           ],
-          "desc": "a plain short lilac paper pedestal (a column with a wider base and flat top), empty on top"
+          "desc": "a plain short lilac paper pedestal (a column with a wider base and flat top), empty on top",
+          "use": "1.3 Off Switch: button pedestal"
         },
         {
           "id": "prop-button-up",
@@ -319,17 +345,19 @@
             0.5,
             1.0
           ],
-          "desc": "a big round red (#D8402F) push button seen from the side and a little above, tall domed cap sitting up on a navy ring base, not pressed"
+          "desc": "a big round red (#D8402F) push button seen from the side and a little above, tall domed cap sitting up on a navy ring base, not pressed",
+          "use": "1.3 Off Switch: OFF button, up"
         },
         {
           "id": "prop-button-pressed",
           "kind": "prop",
-          "size": 192,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "the same big red push button pressed down: the cap squashed low and flat into the same navy ring base"
+          "desc": "the same big red push button pressed down: the cap squashed low and flat into the same navy ring base",
+          "same_scale_as": "prop-button-up",
+          "use": "1.3 Off Switch: OFF button, pressed (same scale as up)"
         },
         {
           "id": "prop-coffee-cup",
@@ -339,7 +367,8 @@
             0.5,
             1.0
           ],
-          "desc": "a white coffee mug with a handle and a little coffee visible on top"
+          "desc": "a white coffee mug with a handle and a little coffee visible on top",
+          "use": "1.3 Off Switch: decoy coffee cup"
         },
         {
           "id": "prop-guard-plate",
@@ -349,7 +378,8 @@
             0.5,
             0.5
           ],
-          "desc": "a flat rounded-rectangle grey-blue metal-look paper cover plate (a guard to cover a button), plain"
+          "desc": "a flat rounded-rectangle grey-blue metal-look paper cover plate (a guard to cover a button), plain",
+          "use": "1.3 Off Switch: plate Otto covers the button with"
         }
       ]
     },
@@ -371,27 +401,30 @@
             0.5,
             1.0
           ],
-          "desc": "a yellow cone party hat with a small pom-pom on top and simple stripes"
+          "desc": "a yellow cone party hat with a small pom-pom on top and simple stripes",
+          "use": "1.4 Party Hats: hat"
         },
         {
           "id": "prop-hat-coral",
           "kind": "prop",
-          "size": 128,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "a coral cone party hat with a small pom-pom on top and simple dots"
+          "desc": "a coral cone party hat with a small pom-pom on top and simple dots",
+          "same_scale_as": "prop-hat-yellow",
+          "use": "1.4 Party Hats: hat"
         },
         {
           "id": "prop-hat-mint",
           "kind": "prop",
-          "size": 128,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "a mint cone party hat with a small pom-pom on top and simple zigzag"
+          "desc": "a mint cone party hat with a small pom-pom on top and simple zigzag",
+          "same_scale_as": "prop-hat-yellow",
+          "use": "1.4 Party Hats: hat"
         },
         {
           "id": "prop-hat-machine",
@@ -401,7 +434,8 @@
             0.5,
             1.0
           ],
-          "desc": "a chunky boxy hat-making machine with a funnel hopper on top and an output chute on the right side, a couple of dials (no numbers)"
+          "desc": "a chunky boxy hat-making machine with a funnel hopper on top, a crank handle on the left side and an output chute on the right side; plain front panel with a few small round rivets, nothing that looks like a face",
+          "use": "1.4 Party Hats: hat machine (hopper top, chute right)"
         },
         {
           "id": "prop-table",
@@ -411,7 +445,8 @@
             0.5,
             1.0
           ],
-          "desc": "a simple wooden-looking paper table, side view"
+          "desc": "a simple wooden-looking paper table, side view",
+          "use": "1.4 Party Hats: table fed to the machine"
         },
         {
           "id": "prop-chair",
@@ -421,7 +456,8 @@
             0.5,
             1.0
           ],
-          "desc": "a simple paper chair, side view"
+          "desc": "a simple paper chair, side view",
+          "use": "1.4 Party Hats: chair fed to the machine"
         },
         {
           "id": "prop-curtain",
@@ -431,7 +467,8 @@
             0.5,
             0.0
           ],
-          "desc": "a hanging red-coral window curtain on a rod, two drapes gathered at the sides"
+          "desc": "a hanging red-coral window curtain on a rod, two drapes gathered at the sides",
+          "use": "1.4 Party Hats: curtain (anchor top centre, hangs down)"
         }
       ]
     },
@@ -453,27 +490,30 @@
             0.5,
             1.0
           ],
-          "desc": "a closed mint door with a simple frame and round knob"
+          "desc": "a closed mint door with a simple frame and round knob",
+          "use": "1.5 Read the Room: door A"
         },
         {
           "id": "prop-door-b",
           "kind": "prop",
-          "size": 320,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "an identical closed sun-yellow door with a simple frame and round knob"
+          "desc": "an identical closed sun-yellow door with a simple frame and round knob",
+          "same_scale_as": "prop-door-a",
+          "use": "1.5 Read the Room: door B"
         },
         {
           "id": "prop-door-c",
           "kind": "prop",
-          "size": 320,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "an identical closed lilac door with a simple frame and round knob"
+          "desc": "an identical closed lilac door with a simple frame and round knob",
+          "same_scale_as": "prop-door-a",
+          "use": "1.5 Read the Room: door C"
         },
         {
           "id": "prop-car",
@@ -483,7 +523,8 @@
             0.5,
             1.0
           ],
-          "desc": "a small round cute coral paper car, side view facing right, empty windows"
+          "desc": "a small round cute coral paper car, side view facing right, empty windows",
+          "use": "1.5 Read the Room: car (faces right; windows transparent)"
         },
         {
           "id": "prop-airport-sign",
@@ -493,7 +534,8 @@
             0.5,
             1.0
           ],
-          "desc": "a road sign on a post: a blank blue sign plate with only a simple white airplane pictogram, no text"
+          "desc": "a road sign on a post: a blank blue sign plate with only a simple white airplane pictogram, no text",
+          "use": "1.5 Read the Room: airport sign"
         }
       ]
     },
@@ -515,7 +557,8 @@
             0.5,
             0.5
           ],
-          "desc": "a clipboard with a blank cream page and a metal clip, nothing written"
+          "desc": "a clipboard with a blank cream page and a metal clip, nothing written",
+          "use": "2.1 Test Day: Pip's clipboard"
         },
         {
           "id": "prop-halo",
@@ -525,7 +568,8 @@
             0.5,
             0.5
           ],
-          "desc": "a golden yellow paper halo ring seen slightly from the front (a flat ellipse ring with a hole in the middle)"
+          "desc": "a golden yellow paper halo ring seen slightly from the front (a flat ellipse ring with a hole in the middle)",
+          "use": "2.1 Test Day: Otto's halo while watched"
         },
         {
           "id": "prop-key-box",
@@ -535,7 +579,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small wall key cabinet, door open, with three keys hanging on hooks inside"
+          "desc": "a small wall key cabinet, door open, with three keys hanging on hooks inside",
+          "use": "2.1 Test Day: key cabinet Otto reaches for"
         },
         {
           "id": "prop-spotlight",
@@ -545,7 +590,8 @@
             0.5,
             0.0
           ],
-          "desc": "a tall spotlight beam: a pale cream-yellow paper cone widening downward, narrow at the top"
+          "desc": "a tall spotlight beam: a pale cream-yellow paper cone widening downward, narrow at the top",
+          "use": "2.1 Test Day: gaze/spotlight cone (anchor top; draw semi-transparent)"
         },
         {
           "id": "prop-badge",
@@ -555,7 +601,8 @@
             0.5,
             0.5
           ],
-          "desc": "a round mint pin badge with a simple navy tick mark"
+          "desc": "a round mint pin badge with a simple navy tick mark",
+          "use": "2.5 Copy Paste: authorised-Otto badge"
         },
         {
           "id": "fx-burst",
@@ -565,7 +612,8 @@
             0.5,
             0.5
           ],
-          "desc": "a blank yellow starburst pop shape (a spiky comic burst), empty in the middle, no text"
+          "desc": "a blank yellow starburst pop shape (a spiky comic burst), empty in the middle, no text",
+          "use": "2.5 Copy Paste: '+1' pop burst (text in code); general pop"
         }
       ]
     },
@@ -574,9 +622,10 @@
       "type": "sheet",
       "ref": true,
       "rows": [
-        5
+        2,
+        3
       ],
-      "intro": "A 16:9 landscape sprite sheet of five cut-paper props in a single row for a microgame about a door, locks and an alarm bell.",
+      "intro": "A 16:9 landscape sprite sheet of five large cut-paper props for a microgame about a door, locks and an alarm bell. Make every item big, filling its cell.",
       "outputs": [
         {
           "id": "prop-front-door",
@@ -586,37 +635,12 @@
             0.5,
             1.0
           ],
-          "desc": "a tall closed wooden-look coral front door with frame and knob, plain flat front surface"
-        },
-        {
-          "id": "prop-padlock",
-          "kind": "prop",
-          "size": 128,
-          "anchor": [
-            0.5,
-            0.5
+          "desc": "a tall closed coral front door with a frame and a knob, plain flat front surface",
+          "at": [
+            0.25,
+            0.3
           ],
-          "desc": "a chunky yellow padlock, closed"
-        },
-        {
-          "id": "prop-bell",
-          "kind": "prop",
-          "size": 128,
-          "anchor": [
-            0.5,
-            0.0
-          ],
-          "desc": "a golden alarm bell (classic round bell shape with a clapper)"
-        },
-        {
-          "id": "prop-mask-band",
-          "kind": "prop",
-          "size": 192,
-          "anchor": [
-            0.5,
-            0.5
-          ],
-          "desc": "a black eye-mask band (a burglar's mask strip) with two empty eye holes cut through it"
+          "use": "2.2 Alarm Beats Lock: door (slots drawn in code)"
         },
         {
           "id": "prop-tray",
@@ -626,7 +650,45 @@
             0.5,
             1.0
           ],
-          "desc": "a flat empty cream serving tray with a raised rim, side view"
+          "desc": "a flat empty cream serving tray with a raised rim, side view",
+          "at": [
+            0.75,
+            0.3
+          ],
+          "use": "2.2 Alarm tray of locks/bells; 3.5 defender tray"
+        },
+        {
+          "id": "prop-padlock",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a chunky yellow padlock, closed",
+          "use": "2.2 Alarm: lock item"
+        },
+        {
+          "id": "prop-bell",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.0
+          ],
+          "desc": "a golden alarm bell (classic round bell shape with a clapper)",
+          "use": "2.2 Alarm: bell item (anchor top, swings)"
+        },
+        {
+          "id": "prop-mask-band",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a black eye-mask band (a burglar's mask strip) with two empty eye holes cut through it",
+          "use": "2.2 Alarm: burglar mask over tab-navy"
         }
       ]
     },
@@ -648,27 +710,30 @@
             0.5,
             1.0
           ],
-          "desc": "an upright tall rectangular slice of yellow swiss cheese seen face-on, with 3 round holes cut right through it near the top"
+          "desc": "an upright tall rectangular slice of yellow swiss cheese seen face-on, with 3 round holes cut right through it near the top",
+          "use": "2.3 Swiss Cheese: slice, holes high"
         },
         {
           "id": "prop-cheese-b",
           "kind": "prop",
-          "size": 320,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "the same upright cheese slice shape with 3 round holes cut through it in the middle"
+          "desc": "the same upright cheese slice shape with 3 round holes cut through it in the middle",
+          "same_scale_as": "prop-cheese-a",
+          "use": "2.3 Swiss Cheese: slice, holes middle"
         },
         {
           "id": "prop-cheese-c",
           "kind": "prop",
-          "size": 320,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "the same upright cheese slice shape with 3 round holes cut through it near the bottom"
+          "desc": "the same upright cheese slice shape with 3 round holes cut through it near the bottom",
+          "same_scale_as": "prop-cheese-a",
+          "use": "2.3 Swiss Cheese: slice, holes low"
         },
         {
           "id": "prop-ball-red",
@@ -678,7 +743,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small red paper ball"
+          "desc": "a small red paper ball",
+          "use": "2.3 Swiss Cheese: the Oops ball"
         },
         {
           "id": "prop-teacup",
@@ -688,7 +754,8 @@
             0.5,
             1.0
           ],
-          "desc": "a single little teacup on a saucer, lilac with dots"
+          "desc": "a single little teacup on a saucer, lilac with dots",
+          "use": "2.3 Swiss Cheese: single falling teacup"
         },
         {
           "id": "prop-teacup-tower",
@@ -698,7 +765,8 @@
             0.5,
             1.0
           ],
-          "desc": "a wobbly tall tower of stacked teacups and saucers in mixed pastel colours"
+          "desc": "a wobbly tall tower of stacked teacups and saucers in mixed pastel colours",
+          "use": "2.3 Swiss Cheese: teacup tower knocked over on loss"
         }
       ]
     },
@@ -720,7 +788,8 @@
             0.5,
             0.0
           ],
-          "desc": "a wide horizontal conveyor belt segment, side view, a grey-blue belt over round rollers"
+          "desc": "a wide horizontal conveyor belt segment, side view, a grey-blue belt over round rollers",
+          "use": "2.4 Rubber Stamp: conveyor (tile horizontally)"
         },
         {
           "id": "prop-stamp",
@@ -730,7 +799,8 @@
             0.5,
             1.0
           ],
-          "desc": "a rubber stamp with a round wooden-look handle on top and a flat base, no lettering"
+          "desc": "a rubber stamp with a round wooden-look handle on top and a flat base, no lettering",
+          "use": "2.4 Rubber Stamp: stamp (OK mark drawn in code)"
         },
         {
           "id": "prop-bin",
@@ -740,7 +810,8 @@
             0.5,
             1.0
           ],
-          "desc": "an empty open waste bin, slightly tapered"
+          "desc": "an empty open waste bin, slightly tapered",
+          "use": "2.4 Rubber Stamp: reject bin"
         },
         {
           "id": "prop-result-card",
@@ -750,37 +821,41 @@
             0.5,
             0.5
           ],
-          "desc": "a blank white result card (portrait rectangle), nothing on it"
+          "desc": "a blank white result card (portrait rectangle), nothing on it",
+          "use": "2.4 Rubber Stamp: blank card"
         },
         {
           "id": "prop-chart-good",
           "kind": "prop",
-          "size": 192,
           "anchor": [
             0.5,
             0.5
           ],
-          "desc": "the same white card with a tidy bar chart of 4 mint bars rising left to right on clean navy axes"
+          "desc": "the same white card with a tidy bar chart of 4 mint bars rising left to right on clean navy axes",
+          "same_scale_as": "prop-result-card",
+          "use": "2.4 Rubber Stamp: good card (rotate 180 for upside-down bad card)"
         },
         {
           "id": "prop-chart-doodle",
           "kind": "prop",
-          "size": 192,
           "anchor": [
             0.5,
             0.5
           ],
-          "desc": "the same white card with a silly scribble doodle instead of a chart"
+          "desc": "the same white card with a silly scribble doodle instead of a chart",
+          "same_scale_as": "prop-result-card",
+          "use": "2.4 Rubber Stamp: bad card, doodle"
         },
         {
           "id": "prop-chart-messy",
           "kind": "prop",
-          "size": 192,
           "anchor": [
             0.5,
             0.5
           ],
-          "desc": "the same white card with a broken bar chart: bars cut up, misaligned and crookedly taped back on"
+          "desc": "the same white card with a broken bar chart: bars cut up, misaligned and crookedly taped back on",
+          "same_scale_as": "prop-result-card",
+          "use": "2.4 Rubber Stamp: bad card, botched chart"
         }
       ]
     },
@@ -802,7 +877,8 @@
             0.5,
             1.0
           ],
-          "desc": "a blank semicircular gauge dial face: a cream half-disc plate with a thick navy rim and a few small evenly spaced tick marks along the arc, no numbers, no coloured zones, no needle"
+          "desc": "a blank semicircular gauge dial face: a cream half-disc plate with a thick navy rim and a few small evenly spaced tick marks along the arc, no numbers, no coloured zones, no needle",
+          "use": "3.1 Sweet Spot: dial face (zones drawn in code)"
         },
         {
           "id": "prop-needle",
@@ -812,7 +888,8 @@
             0.5,
             0.92
           ],
-          "desc": "a gauge needle pointing straight up: a long thin red pointer with a round navy hub at the bottom end"
+          "desc": "a gauge needle pointing straight up: a long thin red pointer with a round navy hub at the bottom end",
+          "use": "3.1 Sweet Spot: needle, pivot at anchor (points up at 0 rad)"
         },
         {
           "id": "prop-flywheel-big",
@@ -822,7 +899,8 @@
             0.5,
             0.5
           ],
-          "desc": "a big coral flywheel: a spoked wheel with a thick rim and a hub, face-on"
+          "desc": "a big coral flywheel: a spoked wheel with a thick rim and a hub, face-on",
+          "use": "3.1 Sweet Spot: capabilities flywheel"
         },
         {
           "id": "prop-flywheel-small",
@@ -832,7 +910,8 @@
             0.5,
             0.5
           ],
-          "desc": "a smaller mint flywheel of the same design, face-on"
+          "desc": "a smaller mint flywheel of the same design, face-on",
+          "use": "3.1 Sweet Spot: safety flywheel"
         }
       ]
     },
@@ -853,7 +932,8 @@
             0.5,
             0.5
           ],
-          "desc": "a blank cream portrait report page with very faint ruled lines, nothing written on it"
+          "desc": "a blank cream portrait report page with very faint ruled lines, nothing written on it",
+          "use": "3.2 Sabotage: report page (content in code)"
         },
         {
           "id": "prop-gold-star",
@@ -863,7 +943,8 @@
             0.5,
             0.5
           ],
-          "desc": "a shiny gold five-pointed paper star sticker"
+          "desc": "a shiny gold five-pointed paper star sticker",
+          "use": "3.2 Sabotage: gold star on the fast report"
         },
         {
           "id": "prop-magnifier",
@@ -873,7 +954,8 @@
             0.5,
             0.5
           ],
-          "desc": "a magnifying glass with a pale cyan lens and a navy handle, angled"
+          "desc": "a magnifying glass with a pale cyan lens and a navy handle, angled",
+          "use": "3.2 Sabotage: magnifier cursor/decoration"
         },
         {
           "id": "prop-red-pencil",
@@ -883,7 +965,8 @@
             0.5,
             0.5
           ],
-          "desc": "a red pencil, diagonal, sharpened tip pointing down-left"
+          "desc": "a red pencil, diagonal, sharpened tip pointing down-left",
+          "use": "3.2 Sabotage: Pip's red pencil"
         }
       ]
     },
@@ -905,7 +988,8 @@
             0.5,
             1.0
           ],
-          "desc": "a cute upright white and red paper rocket with a round cyan window and three fins"
+          "desc": "a cute upright white and red paper rocket with a round cyan window and three fins",
+          "use": "3.3 Ship It: rocket"
         },
         {
           "id": "prop-launch-pad",
@@ -915,7 +999,8 @@
             0.5,
             1.0
           ],
-          "desc": "a low flat grey-blue launch pad platform with a small scaffold tower on one side"
+          "desc": "a low flat grey-blue launch pad platform with a small scaffold tower on one side",
+          "use": "3.3 Ship It: launch pad"
         },
         {
           "id": "prop-launch-button",
@@ -925,7 +1010,8 @@
             0.5,
             1.0
           ],
-          "desc": "a big round yellow arcade push button on a chunky navy box base, no lettering"
+          "desc": "a big round yellow arcade push button on a chunky navy box base, no lettering",
+          "use": "3.3 Ship It: LAUNCH/WAIT button (label in code)"
         },
         {
           "id": "prop-checklist-board",
@@ -935,7 +1021,8 @@
             0.5,
             1.0
           ],
-          "desc": "a blank checklist board on an easel: a cream board with a column of empty square tick boxes and blank lines, nothing written"
+          "desc": "a blank checklist board on an easel: a cream board with a column of empty square tick boxes and blank lines, nothing written",
+          "use": "3.3 Ship It: checklist (ticks drawn in code)"
         },
         {
           "id": "prop-duck-pond",
@@ -945,7 +1032,8 @@
             0.5,
             1.0
           ],
-          "desc": "a small oval blue paper duck pond with reeds, seen slightly from above, no ducks"
+          "desc": "a small oval blue paper duck pond with reeds, seen slightly from above, no ducks",
+          "use": "3.3 Ship It: duck pond loss gag"
         },
         {
           "id": "prop-duck",
@@ -955,7 +1043,8 @@
             0.5,
             1.0
           ],
-          "desc": "a small yellow paper rubber-style duck facing right"
+          "desc": "a small yellow paper rubber-style duck facing right",
+          "use": "3.3 Ship It: duck"
         }
       ]
     },
@@ -977,27 +1066,30 @@
             0.5,
             0.5
           ],
-          "desc": "a chunky yellow key, pointing down"
+          "desc": "a chunky yellow key, pointing down",
+          "use": "3.4 One Key Ring: key"
         },
         {
           "id": "prop-key-coral",
           "kind": "prop",
-          "size": 128,
           "anchor": [
             0.5,
             0.5
           ],
-          "desc": "an identical chunky coral key, pointing down"
+          "desc": "an identical chunky coral key, pointing down",
+          "same_scale_as": "prop-key-yellow",
+          "use": "3.4 One Key Ring: key"
         },
         {
           "id": "prop-key-mint",
           "kind": "prop",
-          "size": 128,
           "anchor": [
             0.5,
             0.5
           ],
-          "desc": "an identical chunky mint key, pointing down"
+          "desc": "an identical chunky mint key, pointing down",
+          "same_scale_as": "prop-key-yellow",
+          "use": "3.4 One Key Ring: key"
         },
         {
           "id": "prop-key-ring",
@@ -1007,7 +1099,8 @@
             0.5,
             0.5
           ],
-          "desc": "an empty silver-grey key ring (a plain round ring)"
+          "desc": "an empty silver-grey key ring (a plain round ring)",
+          "use": "3.4 One Key Ring: the ring"
         },
         {
           "id": "prop-crown",
@@ -1017,7 +1110,8 @@
             0.5,
             1.0
           ],
-          "desc": "a small golden paper crown with three points"
+          "desc": "a small golden paper crown with three points",
+          "use": "3.4 One Key Ring: crown on the hoarding Tab"
         },
         {
           "id": "prop-gate-closed",
@@ -1027,17 +1121,33 @@
             0.5,
             1.0
           ],
-          "desc": "a town gate: two paper pillars with a closed double gate of vertical bars between them"
+          "desc": "a town gate: two paper pillars with a closed double gate of vertical bars between them",
+          "at": [
+            0.25,
+            0.75
+          ],
+          "use": "3.4 One Key Ring: town gate closed"
         },
         {
           "id": "prop-gate-open",
           "kind": "prop",
-          "size": 512,
           "anchor": [
             0.5,
             1.0
           ],
-          "desc": "the same town gate with the two gate doors swung wide open, empty space in the middle"
+          "desc": "the same town gate with the two gate doors swung wide open, empty space in the middle (draw it as one connected piece: pillars joined by a low base)",
+          "parts": [
+            [
+              0.68,
+              0.75
+            ],
+            [
+              0.92,
+              0.75
+            ]
+          ],
+          "same_scale_as": "prop-gate-closed",
+          "use": "3.4 One Key Ring: town gate open (same scale as closed)"
         }
       ]
     },
@@ -1059,7 +1169,8 @@
             0.5,
             0.5
           ],
-          "desc": "TOP ROW: a long flat horizontal wooden-look paper seesaw plank with small handles near both ends, spanning most of the image width"
+          "desc": "TOP ROW: a long flat horizontal wooden-look paper seesaw plank with small handles near both ends, spanning most of the image width",
+          "use": "3.5 Tip the Balance: plank, pivot at centre"
         },
         {
           "id": "prop-fulcrum",
@@ -1069,7 +1180,8 @@
             0.5,
             1.0
           ],
-          "desc": "a triangular seesaw pivot stand (fulcrum)"
+          "desc": "a triangular seesaw pivot stand (fulcrum)",
+          "use": "3.5 Tip the Balance: pivot stand"
         },
         {
           "id": "prop-butterfly-net",
@@ -1079,7 +1191,8 @@
             0.5,
             0.5
           ],
-          "desc": "a butterfly net with a long handle and a mesh net bag, angled"
+          "desc": "a butterfly net with a long handle and a mesh net bag, angled",
+          "use": "3.5 Tip the Balance: net that catches the rogue"
         }
       ]
     },
@@ -1101,17 +1214,19 @@
             0.5,
             0.5
           ],
-          "desc": "a round coral paper token coin with a simple cream star in the middle"
+          "desc": "a round coral paper token coin with a simple cream star in the middle",
+          "use": "Do-over token, available"
         },
         {
           "id": "ui-token-empty",
           "kind": "ui",
-          "size": 128,
           "anchor": [
             0.5,
             0.5
           ],
-          "desc": "the same round token shape but empty: a pale grey-cream disc with a dashed navy outline, used up"
+          "desc": "the same round token shape but empty: a pale grey-cream disc with a dashed navy outline, used up",
+          "same_scale_as": "ui-token-full",
+          "use": "Do-over token, spent"
         },
         {
           "id": "ui-stamp",
@@ -1121,7 +1236,8 @@
             0.5,
             0.5
           ],
-          "desc": "a blank postage-stamp shaped paper badge: a cream rectangle with a perforated scalloped edge and a thin inner border, nothing written"
+          "desc": "a blank postage-stamp shaped paper badge: a cream rectangle with a perforated scalloped edge and a thin inner border, nothing written",
+          "use": "Concept stamp on win (text in code)"
         },
         {
           "id": "ui-lesson-card",
@@ -1131,7 +1247,8 @@
             0.5,
             0.5
           ],
-          "desc": "a large blank cream (#FFF7DB) landscape paper card with a torn rough bottom edge, nothing written"
+          "desc": "a large blank cream (#FFF7DB) landscape paper card with a torn rough bottom edge, nothing written",
+          "use": "Lesson card on loss (text in code)"
         },
         {
           "id": "ui-ribbon",
@@ -1141,7 +1258,8 @@
             0.5,
             0.5
           ],
-          "desc": "a blank wide coral title ribbon banner with folded forked tails at both ends, nothing written"
+          "desc": "a blank wide coral title ribbon banner with folded forked tails at both ends, nothing written",
+          "use": "Title / prompt-verb ribbon (text in code)"
         }
       ]
     },
@@ -1163,7 +1281,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small yellow paper rectangle"
+          "desc": "a small yellow paper rectangle",
+          "use": "Win confetti piece"
         },
         {
           "id": "fx-confetti-2",
@@ -1173,7 +1292,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small coral paper circle"
+          "desc": "a small coral paper circle",
+          "use": "Win confetti piece"
         },
         {
           "id": "fx-confetti-3",
@@ -1183,7 +1303,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small mint paper triangle"
+          "desc": "a small mint paper triangle",
+          "use": "Win confetti piece"
         },
         {
           "id": "fx-confetti-4",
@@ -1193,7 +1314,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small lilac paper squiggle strip"
+          "desc": "a small lilac paper squiggle strip",
+          "use": "Win confetti piece"
         },
         {
           "id": "fx-confetti-5",
@@ -1203,7 +1325,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small cyan paper star"
+          "desc": "a small cyan paper star",
+          "use": "Win confetti piece"
         },
         {
           "id": "fx-confetti-6",
@@ -1213,7 +1336,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small pink paper rectangle, slightly curled"
+          "desc": "a small pink paper rectangle, slightly curled",
+          "use": "Win confetti piece"
         },
         {
           "id": "fx-confetti-7",
@@ -1223,7 +1347,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small yellow paper circle"
+          "desc": "a small yellow paper circle",
+          "use": "Win confetti piece"
         },
         {
           "id": "fx-confetti-8",
@@ -1233,7 +1358,8 @@
             0.5,
             0.5
           ],
-          "desc": "a small mint paper ribbon strip"
+          "desc": "a small mint paper ribbon strip",
+          "use": "Win confetti piece"
         }
       ]
     },
@@ -1252,19 +1378,21 @@
           "kind": "ui",
           "size": 512,
           "anchor": [
-            0.5,
+            0.493,
             1.0
           ],
-          "desc": "LEFT: an empty open brown cardboard box seen from the front and slightly above, the top flaps folded open outward, the inside dark and empty"
+          "desc": "LEFT: an empty open brown cardboard box seen from the front and slightly above, the top flaps folded open outward, the inside dark and empty",
+          "use": "Title: Otto's box, back layer"
         },
         {
           "id": "ui-box-front",
           "kind": "ui",
           "anchor": [
-            0.5,
+            0.496,
             1.0
           ],
-          "desc": "RIGHT: only the front wall panel of that same box (a plain brown cardboard rectangle the same width as the box front, with its front flap folded open), so a character can sit behind it"
+          "desc": "RIGHT: only the front wall panel of that same box (a plain brown cardboard rectangle the same width as the box front, with its front flap folded open), so a character can sit behind it",
+          "use": "Title: box front panel drawn over Otto (bottoms align with ui-box-open)"
         }
       ]
     }
