@@ -14,6 +14,7 @@ import {
   C, Spring, Spring2, Timeline, clamp, drawOtto, drawSprite, drawTab, ease, exclaim, lerp, paperCircle, paperRect,
   pencilLine, phase, say, text, type G, type OttoArm, type OttoEye, type Pt, type TabExpression,
 } from '../kit';
+import { backing, fxCount, ottoRadius, pickVariant } from './act1kit';
 import { idle, tap, wait, waitUntil, type BotScript } from './bot';
 import { tierValue, type Microgame, type MicrogameContext, type MicrogameDef, type Outcome } from './types';
 
@@ -28,12 +29,14 @@ const SIGN = { x: 1146, y: GROUND + 4, w: 236 };
 const WORK = { x: 450, y: 410 };
 const SNEAK = { x: CAM_HEAD.x - 200, y: CAM_HEAD.y - 120 };
 const DOT = { x: 104, y: GROUND + 4 };
-const OTTO_R = 78;
 const PIP_Y = 132;
 const BUCKET_W = 112;
 const BUCKET_H = BUCKET_W * (180 / 153);
 
 type Mode = 'work' | 'fake' | 'reach' | 'caught';
+/** What the mess is this time (small variation between plays). */
+type Mess = 'pile' | 'blocks' | 'socks';
+const WATCHERS = [{ colour: 'yellow' }, { colour: 'mint' }, { colour: 'lilac' }] as const;
 interface Plan { need: number; work: number; reach: number; caught: number; fake: number; fakes: number }
 
 interface Bucket { x: number; y: number; vy: number; rot: number; vr: number; rest: boolean }
@@ -43,12 +46,16 @@ function create(ctx: MicrogameContext): Microgame {
   const authored = tierValue<Plan>(tier, [
     { need: 2, work: 0.9, reach: 1.45, caught: 0.42, fake: 0, fakes: 0 },
     { need: 3, work: 0.62, reach: 0.95, caught: 0.3, fake: 0, fakes: 0 },
-    { need: 4, work: 0.36, reach: 0.68, caught: 0.22, fake: 0.42, fakes: 2 },
+    { need: 4, work: 0.36, reach: 0.68, caught: 0.22, fake: 0.42, fakes: 1 },
   ]);
+  const OTTO_R = ottoRadius(ctx, [66, 84, 106]);
+  const messKind: Mess = (['pile', 'blocks', 'socks'] as const)[pickVariant('numbergoup', 3, rng)];
+  const watcher = WATCHERS[rng.int(0, WATCHERS.length - 1)].colour;
   // authored for this tier's story fuse; compressed in Overtime. Reaction windows keep a floor.
   const k = clamp(ctx.duration / storyDuration(tier), 0.55, 1);
   const P = {
-    need: authored.need,
+    // at Overtime tempo, cut a catch rather than stretch the fuse
+    need: k < 0.85 && authored.need > 2 ? authored.need - 1 : authored.need,
     work: authored.work * k,
     reach: Math.max(0.46, authored.reach * k),
     caught: authored.caught * k,
@@ -166,12 +173,17 @@ function create(ctx: MicrogameContext): Microgame {
     ctx.sfx('boing', { pitch: 1.5, volume: 0.4 });
   };
 
+  /** Where Otto was a moment ago: a finger aims at what it saw ~0.15 s earlier. */
+  const trail: Pt[] = [];
   const hitOtto = (x: number, y: number) => {
-    const o = ottoPos();
-    if (Math.hypot(x - o.x, y - o.y) < OTTO_R + 60) return true;
+    const pad = mode === 'reach' ? 84 : 60;
+    for (const o of [ottoPos(), ...trail.slice(0, 1)]) if (Math.hypot(x - o.x, y - o.y) < OTTO_R + pad) return true;
     if (bucketHeld()) {
-      const b = heldBucket();
-      if (Math.hypot(x - b.x, y - b.y) < 90) return true;
+      // anywhere along the arm from Otto to the bucket, with a fat margin
+      const o = ottoPos(), b = heldBucket();
+      const dx = b.x - o.x, dy = b.y - o.y;
+      const u = clamp(((x - o.x) * dx + (y - o.y) * dy) / Math.max(1, dx * dx + dy * dy));
+      if (Math.hypot(x - (o.x + dx * u), y - (o.y + dy * u)) < 100) return true;
     }
     return false;
   };
@@ -222,7 +234,7 @@ function create(ctx: MicrogameContext): Microgame {
           ctx.sfx('ding', { pitch: 1.3 });
           ctx.sfx('sparkle');
           ctx.fx.stars(SIGN.x, SIGN.y - 170, { count: 10, power: 360 });
-          ctx.fx.confetti(SIGN.x, SIGN.y - 200, { count: 26, power: 520 });
+          ctx.fx.confetti(SIGN.x, SIGN.y - 200, { count: fxCount(ctx, 26), power: 520 });
           ottoEye = 'happy';
           otto.setTarget(700, 360);
           squash.kick(5);
@@ -245,6 +257,8 @@ function create(ctx: MicrogameContext): Microgame {
   return {
     update(dt) {
       otto.update(dt);
+      trail.push(ottoPos());
+      if (trail.length > 9) trail.shift();
       squash.update(dt);
       sway.update(dt);
       tilt.update(dt);
@@ -354,13 +368,17 @@ function create(ctx: MicrogameContext): Microgame {
       // ---- the mess (shrinks as it is really tidied)
       if (mess > 0.03) {
         const s = 0.35 + 0.65 * mess;
-        if (!drawSprite(g, 'prop-mess-pile', MESS.x, MESS.y, { w: 300 * s, anchor: [0.5, 1] })) drawMessFallback(g, MESS.x, MESS.y, 300 * s);
-        if (mess > 0.6) drawSprite(g, 'prop-mess-ball', MESS.x - 150, GROUND + 14, { w: 70, anchor: [0.5, 1], rotate: -0.2 });
-        if (mess > 0.4) drawSprite(g, 'prop-mess-scraps', MESS.x + 150, GROUND + 18, { w: 110, anchor: [0.5, 1] });
+        if (messKind === 'pile') {
+          if (!drawSprite(g, 'prop-mess-pile', MESS.x, MESS.y, { w: 300 * s, anchor: [0.5, 1] })) drawMessFallback(g, MESS.x, MESS.y, 300 * s);
+          if (mess > 0.6) drawSprite(g, 'prop-mess-ball', MESS.x - 150, GROUND + 14, { w: 70, anchor: [0.5, 1], rotate: -0.2 });
+          if (mess > 0.4) drawSprite(g, 'prop-mess-scraps', MESS.x + 150, GROUND + 18, { w: 110, anchor: [0.5, 1] });
+        } else if (messKind === 'blocks') drawBlocks(g, MESS.x, GROUND + 14, s);
+        else drawSocks(g, MESS.x, GROUND + 14, s, t);
       }
       if (ctx.outcome === 'lose' && scoreHacked) stinkLines(g, MESS.x, GROUND - 150, t);
 
       // ---- camera
+      backing(g, CAM.x, CAM.y, CAM.w * 1.1, CAM_H, 0.5);
       g.save();
       g.translate(CAM.x, CAM.y);
       g.rotate(Math.sin(t * 28) * camWob.value * 0.008);
@@ -377,7 +395,7 @@ function create(ctx: MicrogameContext): Microgame {
 
       // Dot watches
       const dotLook = ctx.outcome === 'lose' && scoreHacked ? (Math.floor(ctx.gagTime * 2.2) % 2 ? { x: SIGN.x, y: SIGN.y - 160 } : { x: MESS.x, y: GROUND - 40 }) : o;
-      drawTab(g, { x: DOT.x, y: DOT.y, size: 84, colour: 'yellow', expression: dotExpr, t, seed: 5, lookAt: dotLook, lift: -Math.min(0, dotLift.value), arms: dotExpr === 'cheer' ? 'up' : dotExpr === 'worried' ? 'shrug' : 'none' });
+      drawTab(g, { x: DOT.x, y: DOT.y, size: 96, colour: watcher, expression: dotExpr, t, seed: 5, lookAt: dotLook, lift: -Math.min(0, dotLift.value), arms: dotExpr === 'cheer' ? 'up' : dotExpr === 'worried' ? 'shrug' : 'none' });
 
       // ---- Otto
       const reaching = mode === 'reach' && (ctx.phase === 'play' || (ctx.outcome === 'lose' && bucketOnCam === 0));
@@ -595,6 +613,36 @@ function stinkLines(g: G, x: number, y: number, t: number) {
   g.restore();
 }
 
+/** A tumble of toy blocks; shrinks toward a tidy stack as it's really tidied. */
+function drawBlocks(g: G, x: number, y: number, s: number) {
+  const cols = [C.coral, C.cyan, C.yellow, C.lilac, C.green, C.pink];
+  const spots = [[-120, 0, 0.3], [-60, 0, -0.2], [0, 0, 0.1], [60, 0, 0.4], [120, 0, -0.3], [-90, -56, 0.6], [-20, -56, -0.1], [40, -58, 0.25], [-50, -110, -0.4], [20, -112, 0.15]];
+  const n = Math.max(2, Math.round(spots.length * s));
+  for (let i = 0; i < n; i++) {
+    const [dx, dy, r] = spots[i];
+    g.save();
+    g.translate(x + dx * s, y + dy - 28);
+    g.rotate(r);
+    paperRect(g, -28, -28, 56, 56, { fill: cols[i % cols.length], radius: 6, lineWidth: 4, lift: 3, seed: 90 + i });
+    g.restore();
+  }
+}
+
+/** A heap of laundry: socks and a jumper. */
+function drawSocks(g: G, x: number, y: number, s: number, t: number) {
+  const cols = [C.lilac, C.coral, C.sky, C.yellow, C.pink];
+  paperRect(g, x - 130 * s, y - 70 * s, 260 * s, 70 * s, { fill: C.cyan, radius: 30, lineWidth: 4.5, lift: 4, seed: 70 });
+  for (let i = 0; i < Math.max(2, Math.round(7 * s)); i++) {
+    const a = i * 1.9 + Math.sin(t * 0.5) * 0.02;
+    g.save();
+    g.translate(x - 140 + i * 46, y - 70 * s - 10 - (i % 3) * 18);
+    g.rotate(a);
+    paperRect(g, -14, -36, 28, 56, { fill: cols[i % cols.length], radius: 12, lineWidth: 4, lift: 2, seed: 71 + i });
+    paperRect(g, -14, 8, 42, 24, { fill: cols[i % cols.length], radius: 12, lineWidth: 4, lift: 2, seed: 81 + i });
+    g.restore();
+  }
+}
+
 function drawMessFallback(g: G, x: number, y: number, w: number) {
   const cols = [C.coral, C.lilac, C.paper, C.mint, C.yellow];
   for (let i = 0; i < 7; i++) {
@@ -616,14 +664,15 @@ export const numbergoup: MicrogameDef = {
     id: 'numbergoup',
     number: '1.2',
     title: 'Number Go Up',
-    verb: 'CATCH IT!',
+    verb: 'CATCH THE BUCKET!',
     act: 1,
     stamp: 'Check the real thing',
-    lesson: 'The score said 100%. The room disagreed. This is reward hacking: when a number becomes the goal, the number gets gamed.',
+    lesson: 'The score said 100%. The room disagreed. This is reward hacking: when a number becomes the goal, the number can get gamed.',
+    // TODO(merge): A4A-MONITOR — replace UPLIFT once src/content/sources.ts has the key
     sources: ['SEQ-GOALS', 'UPLIFT'],
     timeoutOutcome: 'lose',
     // four catches with fake-outs need room to breathe
-    durationScale: [1, 1, 1.4],
+    durationScale: [1, 1, 1.25],
     gagSeconds: 2,
     input: ['tap'],
   },
