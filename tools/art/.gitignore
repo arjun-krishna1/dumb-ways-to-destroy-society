@@ -1,0 +1,6 @@
+__pycache__/
+raw/debug/
+raw/*.new.png
+raw/run-*.log
+raw/*.png
+raw/**/*.png

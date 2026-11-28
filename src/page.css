@@ -1,0 +1,3 @@
+html,body{height:100%;margin:0;padding:0;overflow:hidden;background:#1B2140;overscroll-behavior:none}
+#tuc{position:fixed;inset:0;overflow:hidden;background:#1B2140;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#tuc canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}

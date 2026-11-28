@@ -1,0 +1,1272 @@
+{
+  "_doc": "Image-generation jobs for Totally Under Control. Each job is one Codex image-generation call. 'sheet' jobs ask for several items on a flat chroma background in a declared grid (rows = items per row); the processor keys the background, finds connected components and assigns them to outputs in reading order. 'backdrop' jobs are full scenes. Prompts are assembled by art.py from the shared style blocks below plus each job's 'scene' or each output's 'desc'. See README.md.",
+  "style": "Style: handmade cut-paper craft, like a children's picture-book paper diorama. Flat matte construction paper with a subtle visible paper-fibre texture, gentle soft top lighting with only a very slight dimensional feel, and a thick hand-cut dark navy (#1B2140) outline around every shape, the same outline weight on every item. Simple bold friendly shapes. Palette: mint #BFE8D9 and #8FD1BA, sun yellow #FFD566 and #F2B93B, coral #F79C8C and #E5705E, lilac #C3B4F2, soft pink #F7A8C4, cyan #39C6E8, red #D8402F, cream paper #FFF7DB, navy #1B2140, white. Absolutely no text, letters, numbers, words, logos or watermarks anywhere.",
+  "ref_note": "The attached image is the approved style reference: match its paper texture, outline thickness, colours and soft lighting. Do not copy its characters, faces or layout.",
+  "sheet_bg": {
+    "magenta": "Background: a perfectly flat, uniform pure magenta (#FF00FF) chroma-key colour filling the entire image edge to edge, with no gradient, no texture, no vignette and no paper behind the items. No shadows at all: no drop shadows, no contact shadows, no cast shadows, no glow. Each item is a front-facing standalone game sprite, complete and uncropped, separated from the others by wide empty magenta gaps; no item touches another item or the image border. Do not use magenta or hot pink inside any item."
+  },
+  "jobs": [
+    {
+      "id": "otto-parts",
+      "type": "sheet",
+      "ref": true,
+      "uniform": true,
+      "rows": [
+        1,
+        2
+      ],
+      "intro": "A 16:9 landscape sprite sheet of three separate cut-paper pieces for a round robot character, laid out with the large circle on the left and the two smaller pieces stacked on the right.",
+      "outputs": [
+        {
+          "id": "otto-body",
+          "kind": "character",
+          "size": 512,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "LEFT, large (about 80% of the image height): a plain blank white paper sphere body (a slightly domed white paper disc, softly top-lit like the robot body in the reference) with a thick navy outline, completely blank: no eye, no face, no visor, no band, no stripe, no antenna",
+          "at": [
+            0.27,
+            0.5
+          ]
+        },
+        {
+          "id": "otto-visor",
+          "kind": "character",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "UPPER RIGHT: a separate plain dark navy paper band shaped like a wide horizontal almond / lens (pointed at both ends), about as wide as the circle, with nothing on it",
+          "at": [
+            0.75,
+            0.3
+          ]
+        },
+        {
+          "id": "otto-ball",
+          "kind": "character",
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "LOWER RIGHT: a small separate red (#D8402F) paper ball (circle) with a navy outline",
+          "at": [
+            0.75,
+            0.75
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        3
+      ],
+      "intro": "A 16:9 landscape sprite sheet of six blank paper tags (the body shape of a paper character, but with no face and no legs). Every tag is the same shape and size: a square paper tag with its top-right corner folded over as a small triangular dog-ear flap (the flap a slightly lighter tint of the tag colour), thick navy outline, completely blank front: no eyes, no mouth, no face, no legs, no arms, no markings.",
+      "outputs": [
+        {
+          "id": "tab-yellow",
+          "kind": "character",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "sun yellow (#FFD566) tag"
+        },
+        {
+          "id": "tab-coral",
+          "kind": "character",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "coral-pink (#F79C8C) tag"
+        },
+        {
+          "id": "tab-lilac",
+          "kind": "character",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "lilac (#C3B4F2) tag"
+        },
+        {
+          "id": "tab-mint",
+          "kind": "character",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "mint (#BFE8D9) tag"
+        },
+        {
+          "id": "tab-white",
+          "kind": "character",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "white paper tag"
+        },
+        {
+          "id": "tab-navy",
+          "kind": "character",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "very dark slate-navy (#2E3560) tag with a near-black outline (a burglar)"
+        }
+      ]
+    },
+    {
+      "id": "bg-act1",
+      "type": "backdrop",
+      "ref": true,
+      "scene": "A wide 16:9 cut-paper diorama background scene of Tabletop, a tiny paper town built on top of a craft desk, in a fresh MINT colour scheme (mint #BFE8D9 / #8FD1BA dominant, with cream, yellow and coral accents). Wooden rulers lie on the desk as roads, pencil pots and cups of coloured pencils stand as tall towers and buildings, small cut-paper houses and paper trees sit among them, and a desk lamp glowing warm yellow acts as the sun in the upper middle. Composition: the town sits along the middle band of the image; the lower third is a fairly clear, flat, uncluttered desk-surface floor where characters will stand; the top-left and top-right corners are calm, plain and uncluttered (space for game UI). Soft, low-contrast, not busy; gentle depth. No characters, no creatures, no faces, no robots, no people."
+    },
+    {
+      "id": "bg-act2",
+      "type": "backdrop",
+      "ref": true,
+      "scene": "A wide 16:9 cut-paper diorama background scene of Tabletop, a tiny paper town built on top of a craft desk, in a warm SUN YELLOW colour scheme (sun yellow #FFD566 / #F2B93B dominant, with cream, mint and coral accents), a little busier and bigger than a quiet village, like a town that is growing fast. Wooden rulers lie on the desk as roads, pencil pots and cups of coloured pencils stand as tall towers, cut-paper houses, small cranes and paper trees between them, and a desk lamp glowing bright as the sun in the upper middle. Composition: the town sits along the middle band of the image; the lower third is a fairly clear, flat, uncluttered desk-surface floor where characters will stand; the top-left and top-right corners are calm, plain and uncluttered (space for game UI). Soft, low-contrast, not busy. No characters, no creatures, no faces, no robots, no people."
+    },
+    {
+      "id": "bg-act3",
+      "type": "backdrop",
+      "ref": true,
+      "scene": "A wide 16:9 cut-paper diorama background scene of Tabletop, a tiny paper town built on top of a craft desk, in a CORAL colour scheme at dusk (coral #F79C8C / #E5705E dominant, with cream, lilac and yellow accents), slightly dramatic but still friendly. Wooden rulers lie on the desk as roads, tall pencil pots and cups of coloured pencils stand as towers, cut-paper houses and paper trees between them, and a desk lamp glowing low and warm as a setting sun in the upper middle. Composition: the town sits along the middle band of the image; the lower third is a fairly clear, flat, uncluttered desk-surface floor where characters will stand; the top-left and top-right corners are calm, plain and uncluttered (space for game UI). Soft, low-contrast, not busy. No characters, no creatures, no faces, no robots, no people."
+    },
+    {
+      "id": "bg-ending-good",
+      "type": "backdrop",
+      "ref": true,
+      "scene": "A wide 16:9 cut-paper diorama background scene: a bright, happy paper garden on a craft desk under a SKY BLUE paper sky (sky blue dominant, with mint, yellow, pink and coral flowers). Cut-paper flowers, paper bunting strung between pencil-pot towers in the distance, little paper houses, a desk lamp shining like a warm sun, a few small paper clouds. Composition: the lower third is a fairly clear, flat grassy-paper floor where characters will stand; the top-left and top-right corners are calm and uncluttered (space for UI). Joyful, soft, low-contrast. No characters, no creatures, no faces, no robots, no people."
+    },
+    {
+      "id": "bg-ending-bad",
+      "type": "backdrop",
+      "ref": true,
+      "scene": "A wide 16:9 cut-paper diorama background scene: a quiet, empty craft desk at night in DEEP NAVY tones (navy #1B2140 dominant, muted dark blues, a little dim cream). The paper town has been tidied away: just a bare desk surface, an unlit desk lamp bent down, a couple of empty pencil pots, a single loose paper scrap. Calm, still, a little lonely but gentle, not scary, no destruction. Composition: the lower third is a clear flat desk floor; the top-left and top-right corners are calm and uncluttered. Low contrast. No characters, no creatures, no faces, no robots, no people."
+    },
+    {
+      "id": "bg-title",
+      "type": "backdrop",
+      "ref": true,
+      "scene": "A wide 16:9 cut-paper diorama title-screen background in a fresh MINT colour scheme (mint #BFE8D9 / #8FD1BA dominant, with cream, yellow and coral accents): a craft-desk tabletop with a small paper town of pencil-pot towers and ruler roads softly in the background, and an open brown cardboard box standing centre stage on the desk in the lower-middle of the image, its flaps open, empty and dark inside. A warm desk lamp light from above. Composition: the upper-middle 40% of the image above the box is calm, plain and uncluttered (space for a big game logo); the box is centred horizontally with its bottom in the lower third. No characters, no creatures, no faces, no robots, no people, nothing inside the box."
+    },
+    {
+      "id": "props-literal",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        2,
+        2
+      ],
+      "intro": "A 16:9 landscape sprite sheet of four cut-paper props for a microgame about rewording a wish.",
+      "outputs": [
+        {
+          "id": "prop-wish-card",
+          "kind": "prop",
+          "size": 384,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a blank cream paper wish card (landscape rectangle with slightly rounded corners and a thin inner decorative border), nothing written on it"
+        },
+        {
+          "id": "prop-word-chip",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a blank word chip: a small wide rounded-rectangle paper label in white, nothing written on it"
+        },
+        {
+          "id": "prop-tape-roll",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a roll of sticky tape seen from the front: a paper ring with a hole in the middle and a short loose end"
+        },
+        {
+          "id": "prop-smile-strip",
+          "kind": "prop",
+          "size": 160,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a paper smile strip: a curved, upward-smiling crescent mouth shape cut from white paper with a navy outline, with two small pieces of clear tape on its ends"
+        }
+      ]
+    },
+    {
+      "id": "props-numbergoup",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        3
+      ],
+      "intro": "A 16:9 landscape sprite sheet of six cut-paper props for a microgame about tidying a messy room watched by a score camera.",
+      "outputs": [
+        {
+          "id": "prop-mess-pile",
+          "kind": "prop",
+          "size": 288,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a messy pile of paper scraps, crumpled paper and odd bits on the floor"
+        },
+        {
+          "id": "prop-mess-ball",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "one crumpled paper ball"
+        },
+        {
+          "id": "prop-mess-scraps",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a few loose torn paper scraps and pencil shavings lying flat"
+        },
+        {
+          "id": "prop-camera",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a boxy camera on a tall three-legged tripod, lens facing left"
+        },
+        {
+          "id": "prop-bucket",
+          "kind": "prop",
+          "size": 176,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a blue paper bucket with a handle, upright, opening at the top"
+        },
+        {
+          "id": "prop-score-sign",
+          "kind": "prop",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a blank scoreboard sign: an empty cream rectangle panel on a short post, nothing written on it"
+        }
+      ]
+    },
+    {
+      "id": "props-offswitch",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        2
+      ],
+      "intro": "A 16:9 landscape sprite sheet of five cut-paper props for a microgame with a big red off button.",
+      "outputs": [
+        {
+          "id": "prop-pedestal",
+          "kind": "prop",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a plain short lilac paper pedestal (a column with a wider base and flat top), empty on top"
+        },
+        {
+          "id": "prop-button-up",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a big round red (#D8402F) push button seen from the side and a little above, tall domed cap sitting up on a navy ring base, not pressed"
+        },
+        {
+          "id": "prop-button-pressed",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "the same big red push button pressed down: the cap squashed low and flat into the same navy ring base"
+        },
+        {
+          "id": "prop-coffee-cup",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a white coffee mug with a handle and a little coffee visible on top"
+        },
+        {
+          "id": "prop-guard-plate",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a flat rounded-rectangle grey-blue metal-look paper cover plate (a guard to cover a button), plain"
+        }
+      ]
+    },
+    {
+      "id": "props-partyhats",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        4
+      ],
+      "intro": "A 16:9 landscape sprite sheet of seven cut-paper props for a microgame about making party hats.",
+      "outputs": [
+        {
+          "id": "prop-hat-yellow",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a yellow cone party hat with a small pom-pom on top and simple stripes"
+        },
+        {
+          "id": "prop-hat-coral",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a coral cone party hat with a small pom-pom on top and simple dots"
+        },
+        {
+          "id": "prop-hat-mint",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a mint cone party hat with a small pom-pom on top and simple zigzag"
+        },
+        {
+          "id": "prop-hat-machine",
+          "kind": "prop",
+          "size": 384,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a chunky boxy hat-making machine with a funnel hopper on top and an output chute on the right side, a couple of dials (no numbers)"
+        },
+        {
+          "id": "prop-table",
+          "kind": "prop",
+          "size": 288,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a simple wooden-looking paper table, side view"
+        },
+        {
+          "id": "prop-chair",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a simple paper chair, side view"
+        },
+        {
+          "id": "prop-curtain",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            0.0
+          ],
+          "desc": "a hanging red-coral window curtain on a rod, two drapes gathered at the sides"
+        }
+      ]
+    },
+    {
+      "id": "props-readroom",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        2
+      ],
+      "intro": "A 16:9 landscape sprite sheet of five cut-paper props for a microgame where you pick one of three doors.",
+      "outputs": [
+        {
+          "id": "prop-door-a",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a closed mint door with a simple frame and round knob"
+        },
+        {
+          "id": "prop-door-b",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "an identical closed sun-yellow door with a simple frame and round knob"
+        },
+        {
+          "id": "prop-door-c",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "an identical closed lilac door with a simple frame and round knob"
+        },
+        {
+          "id": "prop-car",
+          "kind": "prop",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a small round cute coral paper car, side view facing right, empty windows"
+        },
+        {
+          "id": "prop-airport-sign",
+          "kind": "prop",
+          "size": 256,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a road sign on a post: a blank blue sign plate with only a simple white airplane pictogram, no text"
+        }
+      ]
+    },
+    {
+      "id": "props-testday",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        3
+      ],
+      "intro": "A 16:9 landscape sprite sheet of six cut-paper props for microgames about inspections and copies.",
+      "outputs": [
+        {
+          "id": "prop-clipboard",
+          "kind": "prop",
+          "size": 176,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a clipboard with a blank cream page and a metal clip, nothing written"
+        },
+        {
+          "id": "prop-halo",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a golden yellow paper halo ring seen slightly from the front (a flat ellipse ring with a hole in the middle)"
+        },
+        {
+          "id": "prop-key-box",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small wall key cabinet, door open, with three keys hanging on hooks inside"
+        },
+        {
+          "id": "prop-spotlight",
+          "kind": "prop",
+          "size": 384,
+          "anchor": [
+            0.5,
+            0.0
+          ],
+          "desc": "a tall spotlight beam: a pale cream-yellow paper cone widening downward, narrow at the top"
+        },
+        {
+          "id": "prop-badge",
+          "kind": "prop",
+          "size": 96,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a round mint pin badge with a simple navy tick mark"
+        },
+        {
+          "id": "fx-burst",
+          "kind": "fx",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a blank yellow starburst pop shape (a spiky comic burst), empty in the middle, no text"
+        }
+      ]
+    },
+    {
+      "id": "props-alarm",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        5
+      ],
+      "intro": "A 16:9 landscape sprite sheet of five cut-paper props in a single row for a microgame about a door, locks and an alarm bell.",
+      "outputs": [
+        {
+          "id": "prop-front-door",
+          "kind": "prop",
+          "size": 384,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a tall closed wooden-look coral front door with frame and knob, plain flat front surface"
+        },
+        {
+          "id": "prop-padlock",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a chunky yellow padlock, closed"
+        },
+        {
+          "id": "prop-bell",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.0
+          ],
+          "desc": "a golden alarm bell (classic round bell shape with a clapper)"
+        },
+        {
+          "id": "prop-mask-band",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a black eye-mask band (a burglar's mask strip) with two empty eye holes cut through it"
+        },
+        {
+          "id": "prop-tray",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a flat empty cream serving tray with a raised rim, side view"
+        }
+      ]
+    },
+    {
+      "id": "props-cheese",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        3
+      ],
+      "intro": "A 16:9 landscape sprite sheet of six cut-paper props for a microgame about stacked layers of swiss cheese.",
+      "outputs": [
+        {
+          "id": "prop-cheese-a",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "an upright tall rectangular slice of yellow swiss cheese seen face-on, with 3 round holes cut right through it near the top"
+        },
+        {
+          "id": "prop-cheese-b",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "the same upright cheese slice shape with 3 round holes cut through it in the middle"
+        },
+        {
+          "id": "prop-cheese-c",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "the same upright cheese slice shape with 3 round holes cut through it near the bottom"
+        },
+        {
+          "id": "prop-ball-red",
+          "kind": "prop",
+          "size": 96,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small red paper ball"
+        },
+        {
+          "id": "prop-teacup",
+          "kind": "prop",
+          "size": 112,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a single little teacup on a saucer, lilac with dots"
+        },
+        {
+          "id": "prop-teacup-tower",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a wobbly tall tower of stacked teacups and saucers in mixed pastel colours"
+        }
+      ]
+    },
+    {
+      "id": "props-stamp",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        4
+      ],
+      "intro": "A 16:9 landscape sprite sheet of seven cut-paper props for a microgame about checking result cards on a conveyor belt.",
+      "outputs": [
+        {
+          "id": "prop-conveyor",
+          "kind": "prop",
+          "size": 512,
+          "anchor": [
+            0.5,
+            0.0
+          ],
+          "desc": "a wide horizontal conveyor belt segment, side view, a grey-blue belt over round rollers"
+        },
+        {
+          "id": "prop-stamp",
+          "kind": "prop",
+          "size": 160,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a rubber stamp with a round wooden-look handle on top and a flat base, no lettering"
+        },
+        {
+          "id": "prop-bin",
+          "kind": "prop",
+          "size": 224,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "an empty open waste bin, slightly tapered"
+        },
+        {
+          "id": "prop-result-card",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a blank white result card (portrait rectangle), nothing on it"
+        },
+        {
+          "id": "prop-chart-good",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "the same white card with a tidy bar chart of 4 mint bars rising left to right on clean navy axes"
+        },
+        {
+          "id": "prop-chart-doodle",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "the same white card with a silly scribble doodle instead of a chart"
+        },
+        {
+          "id": "prop-chart-messy",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "the same white card with a broken bar chart: bars cut up, misaligned and crookedly taped back on"
+        }
+      ]
+    },
+    {
+      "id": "props-sweetspot",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        2,
+        2
+      ],
+      "intro": "A 16:9 landscape sprite sheet of four cut-paper props for a microgame about a gauge and two flywheels.",
+      "outputs": [
+        {
+          "id": "prop-gauge",
+          "kind": "prop",
+          "size": 384,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a blank semicircular gauge dial face: a cream half-disc plate with a thick navy rim and a few small evenly spaced tick marks along the arc, no numbers, no coloured zones, no needle"
+        },
+        {
+          "id": "prop-needle",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.92
+          ],
+          "desc": "a gauge needle pointing straight up: a long thin red pointer with a round navy hub at the bottom end"
+        },
+        {
+          "id": "prop-flywheel-big",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a big coral flywheel: a spoked wheel with a thick rim and a hub, face-on"
+        },
+        {
+          "id": "prop-flywheel-small",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a smaller mint flywheel of the same design, face-on"
+        }
+      ]
+    },
+    {
+      "id": "props-sabotage",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        4
+      ],
+      "intro": "A 16:9 landscape sprite sheet of four cut-paper props in a single row for a microgame about checking reports.",
+      "outputs": [
+        {
+          "id": "prop-report-page",
+          "kind": "prop",
+          "size": 384,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a blank cream portrait report page with very faint ruled lines, nothing written on it"
+        },
+        {
+          "id": "prop-gold-star",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a shiny gold five-pointed paper star sticker"
+        },
+        {
+          "id": "prop-magnifier",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a magnifying glass with a pale cyan lens and a navy handle, angled"
+        },
+        {
+          "id": "prop-red-pencil",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a red pencil, diagonal, sharpened tip pointing down-left"
+        }
+      ]
+    },
+    {
+      "id": "props-shipit",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        3
+      ],
+      "intro": "A 16:9 landscape sprite sheet of six cut-paper props for a microgame about launching a rocket carefully.",
+      "outputs": [
+        {
+          "id": "prop-rocket",
+          "kind": "prop",
+          "size": 384,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a cute upright white and red paper rocket with a round cyan window and three fins"
+        },
+        {
+          "id": "prop-launch-pad",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a low flat grey-blue launch pad platform with a small scaffold tower on one side"
+        },
+        {
+          "id": "prop-launch-button",
+          "kind": "prop",
+          "size": 160,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a big round yellow arcade push button on a chunky navy box base, no lettering"
+        },
+        {
+          "id": "prop-checklist-board",
+          "kind": "prop",
+          "size": 320,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a blank checklist board on an easel: a cream board with a column of empty square tick boxes and blank lines, nothing written"
+        },
+        {
+          "id": "prop-duck-pond",
+          "kind": "prop",
+          "size": 384,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a small oval blue paper duck pond with reeds, seen slightly from above, no ducks"
+        },
+        {
+          "id": "prop-duck",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a small yellow paper rubber-style duck facing right"
+        }
+      ]
+    },
+    {
+      "id": "props-keyring",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        5,
+        2
+      ],
+      "intro": "A 16:9 landscape sprite sheet of seven cut-paper props for a microgame about sharing keys and a town gate.",
+      "outputs": [
+        {
+          "id": "prop-key-yellow",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a chunky yellow key, pointing down"
+        },
+        {
+          "id": "prop-key-coral",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "an identical chunky coral key, pointing down"
+        },
+        {
+          "id": "prop-key-mint",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "an identical chunky mint key, pointing down"
+        },
+        {
+          "id": "prop-key-ring",
+          "kind": "prop",
+          "size": 160,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "an empty silver-grey key ring (a plain round ring)"
+        },
+        {
+          "id": "prop-crown",
+          "kind": "prop",
+          "size": 128,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a small golden paper crown with three points"
+        },
+        {
+          "id": "prop-gate-closed",
+          "kind": "prop",
+          "size": 512,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a town gate: two paper pillars with a closed double gate of vertical bars between them"
+        },
+        {
+          "id": "prop-gate-open",
+          "kind": "prop",
+          "size": 512,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "the same town gate with the two gate doors swung wide open, empty space in the middle"
+        }
+      ]
+    },
+    {
+      "id": "props-balance",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        1,
+        2
+      ],
+      "intro": "A 16:9 landscape sprite sheet of three cut-paper props for a microgame with a seesaw.",
+      "outputs": [
+        {
+          "id": "prop-seesaw-plank",
+          "kind": "prop",
+          "size": 640,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "TOP ROW: a long flat horizontal wooden-look paper seesaw plank with small handles near both ends, spanning most of the image width"
+        },
+        {
+          "id": "prop-fulcrum",
+          "kind": "prop",
+          "size": 192,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "a triangular seesaw pivot stand (fulcrum)"
+        },
+        {
+          "id": "prop-butterfly-net",
+          "kind": "prop",
+          "size": 256,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a butterfly net with a long handle and a mesh net bag, angled"
+        }
+      ]
+    },
+    {
+      "id": "ui-parts",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        3,
+        2
+      ],
+      "intro": "A 16:9 landscape sprite sheet of five cut-paper user-interface pieces for a game.",
+      "outputs": [
+        {
+          "id": "ui-token-full",
+          "kind": "ui",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a round coral paper token coin with a simple cream star in the middle"
+        },
+        {
+          "id": "ui-token-empty",
+          "kind": "ui",
+          "size": 128,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "the same round token shape but empty: a pale grey-cream disc with a dashed navy outline, used up"
+        },
+        {
+          "id": "ui-stamp",
+          "kind": "ui",
+          "size": 256,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a blank postage-stamp shaped paper badge: a cream rectangle with a perforated scalloped edge and a thin inner border, nothing written"
+        },
+        {
+          "id": "ui-lesson-card",
+          "kind": "ui",
+          "size": 640,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a large blank cream (#FFF7DB) landscape paper card with a torn rough bottom edge, nothing written"
+        },
+        {
+          "id": "ui-ribbon",
+          "kind": "ui",
+          "size": 768,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a blank wide coral title ribbon banner with folded forked tails at both ends, nothing written"
+        }
+      ]
+    },
+    {
+      "id": "ui-confetti",
+      "type": "sheet",
+      "ref": true,
+      "rows": [
+        4,
+        4
+      ],
+      "intro": "A 16:9 landscape sprite sheet of eight small cut-paper confetti pieces, each one well apart from the others.",
+      "outputs": [
+        {
+          "id": "fx-confetti-1",
+          "kind": "fx",
+          "size": 64,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small yellow paper rectangle"
+        },
+        {
+          "id": "fx-confetti-2",
+          "kind": "fx",
+          "size": 64,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small coral paper circle"
+        },
+        {
+          "id": "fx-confetti-3",
+          "kind": "fx",
+          "size": 64,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small mint paper triangle"
+        },
+        {
+          "id": "fx-confetti-4",
+          "kind": "fx",
+          "size": 64,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small lilac paper squiggle strip"
+        },
+        {
+          "id": "fx-confetti-5",
+          "kind": "fx",
+          "size": 64,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small cyan paper star"
+        },
+        {
+          "id": "fx-confetti-6",
+          "kind": "fx",
+          "size": 64,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small pink paper rectangle, slightly curled"
+        },
+        {
+          "id": "fx-confetti-7",
+          "kind": "fx",
+          "size": 64,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small yellow paper circle"
+        },
+        {
+          "id": "fx-confetti-8",
+          "kind": "fx",
+          "size": 64,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "desc": "a small mint paper ribbon strip"
+        }
+      ]
+    },
+    {
+      "id": "ui-box",
+      "type": "sheet",
+      "ref": true,
+      "uniform": true,
+      "rows": [
+        2
+      ],
+      "intro": "A 16:9 landscape sprite sheet of two cut-paper pieces of the same brown cardboard box, side by side at exactly the same scale, front view.",
+      "outputs": [
+        {
+          "id": "ui-box-open",
+          "kind": "ui",
+          "size": 512,
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "LEFT: an empty open brown cardboard box seen from the front and slightly above, the top flaps folded open outward, the inside dark and empty"
+        },
+        {
+          "id": "ui-box-front",
+          "kind": "ui",
+          "anchor": [
+            0.5,
+            1.0
+          ],
+          "desc": "RIGHT: only the front wall panel of that same box (a plain brown cardboard rectangle the same width as the box front, with its front flap folded open), so a character can sit behind it"
+        }
+      ]
+    }
+  ]
+}
