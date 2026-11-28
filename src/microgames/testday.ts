@@ -793,7 +793,7 @@ export const testday: MicrogameDef = {
     act: 2,
     stamp: 'Test when it can’t tell',
     lesson: 'Otto behaved whenever it knew it was being tested. If a system can tell tests from real life, passing the test tells you little.',
-    sources: ['A4A-EVAL'], // TODO(merge): SIX-FAKING
+    sources: ['SIX-FAKING'],
     timeoutOutcome: 'lose',
     gagSeconds: 1.9,
     input: ['hold', 'release', 'tap'],

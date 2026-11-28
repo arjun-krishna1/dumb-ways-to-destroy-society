@@ -584,7 +584,7 @@ export const copypaste: MicrogameDef = {
     act: 2,
     stamp: 'Know what’s running',
     lesson: 'Software can be copied as easily as a file. Keeping track of how many are running, and where, is part of staying in control.',
-    sources: ['SEQ-LIMIT', 'SEQ-WIN'], // TODO(merge): A4A-EXFIL
+    sources: ['SEQ-LIMIT', 'SEQ-WIN', 'A4A-EXFIL'],
     timeoutOutcome: 'lose',
     gagSeconds: 1.8,
     input: ['tap'],
