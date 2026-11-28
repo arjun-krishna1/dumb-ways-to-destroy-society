@@ -21,6 +21,8 @@ import { RunScene } from './run';
 import { LogScene } from './log';
 import { TownScene } from './town';
 import { EndingScene, ClosingScene } from './ending';
+import { DomOverlay } from './overlay';
+import { drawRotateHint } from './rotate';
 
 export type AutoPolicy = Outcome | Outcome[] | null;
 
@@ -43,6 +45,10 @@ export class App {
   readonly results: { id: string; tier: Tier; outcome: Outcome; cause: string }[] = [];
   readonly events: string[] = [];
   private mql: MediaQueryList | null = null;
+  readonly overlay: DomOverlay;
+  /** Seconds since the stage last became portrait-letterboxed (for the rotate hint). */
+  private tallFor = 0;
+  hidden = false;
 
   constructor(host: HTMLElement) {
     this.stage = new Stage(host);
@@ -55,6 +61,10 @@ export class App {
       this.audio.kick();
     };
     this.gestures = new Gestures((e) => this.scenes.current?.input?.(e));
+    this.overlay = new DomOverlay(host, this.stage);
+    document.addEventListener('visibilitychange', () => this.setHidden(document.hidden));
+    window.addEventListener('pagehide', () => this.setHidden(true));
+    window.addEventListener('pageshow', () => this.setHidden(document.hidden));
     try {
       this.mql = window.matchMedia('(prefers-reduced-motion: reduce)');
     } catch {
@@ -72,6 +82,15 @@ export class App {
     if (m === 'reduced') return true;
     if (m === 'full') return false;
     return !!this.mql?.matches;
+  }
+
+  /** Tab hidden/shown: suspend audio cleanly and let timed scenes pause themselves. */
+  setHidden(h: boolean): void {
+    if (h === this.hidden) return;
+    this.hidden = h;
+    this.audio.setHidden(h);
+    if (h) this.scenes.current?.pause?.();
+    this.log(h ? 'hidden' : 'visible');
   }
 
   log(ev: string): void {
@@ -176,7 +195,10 @@ export class App {
     }
     this.gestures.update(dt);
     for (const k of this.input.keyQueue.splice(0)) this.key(k);
+    const wheel = this.input.wheelQueue.splice(0).reduce((a, b) => a + b, 0);
+    if (wheel && !this.scenes.transitioning) this.scenes.current?.wheel?.(wheel / Math.max(0.2, this.stage.scale));
     this.scenes.update(dt);
+    this.tallFor = this.stage.tallBars ? this.tallFor + dt : 0;
   }
 
   private key(k: KeyName): void {
@@ -202,6 +224,8 @@ export class App {
     this.scenes.draw(g, alpha);
     this.debug.draw(g);
     this.stage.end();
+    if (this.stage.tallBars) drawRotateHint(this.stage, this.tallFor, this.reducedMotion);
+    this.overlay.sync(this.scenes.transitioning ? null : this.scenes.current);
   }
 
   get spriteCount(): number {

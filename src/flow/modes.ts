@@ -46,6 +46,8 @@ export interface RunMode {
   ottoScale(): number;
 }
 
+export const RANKS = ['Spotless', 'Tidy', 'Mostly fine', 'Held together with tape'];
+
 export const ACT_TIMER: Record<ActNumber, number> = { 1: 6.0, 2: 4.8, 3: 4.0 };
 export const GAMES_PER_ACT = 5;
 
@@ -171,9 +173,13 @@ export class Story implements RunMode {
     this.finished = false;
   }
 
-  /** Rank awarded for clearing the story. */
+  /** Rank awarded for clearing the story: 0 (best) to 3. */
+  rankIndex(): number {
+    return Math.min(3, this.losses);
+  }
+
   rank(): string {
-    return ['Spotless', 'Tidy', 'Mostly fine', 'Held together with tape'][Math.min(3, this.losses)];
+    return RANKS[this.rankIndex()];
   }
 }
 

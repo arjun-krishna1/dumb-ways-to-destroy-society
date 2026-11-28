@@ -1,10 +1,13 @@
 // Playwright smoke run against the built artifact (npm run playtest builds first).
 // Every registered microgame: bot win + bot loss at each tier, plus an idle timeout; a full story
-// playthrough via bots; endings, results, log, town; storage-blocked and portrait checks.
+// playthrough via bots; endings, results, log, town; storage-blocked and portrait checks; every
+// presentation screen and state (gallery.mjs) and an offline render of the music (audio.mjs).
 // Screenshots go to playtest/screens/. Exits non-zero on any failure or console error.
 import { createRequire } from 'node:module';
 import { mkdirSync, rmSync } from 'node:fs';
 import { serve } from './serve.mjs';
+import { gallery } from './gallery.mjs';
+import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 let playwright;
@@ -256,8 +259,26 @@ console.log('storage blocked / portrait');
   await m.context().close();
 }
 
+// ---------------------------------------------------------------- presentation screens (gallery.mjs)
+console.log('presentation screens');
+{
+  const g = await gallery({ browser, url, shotsDir: SHOTS });
+  checks += g.checks;
+  failures.push(...g.failures);
+  consoleErrors.push(...g.consoleErrors);
+}
+
 await browser.close();
 server.close();
+
+// ---------------------------------------------------------------- offline audio render check (audio.mjs)
+console.log('audio');
+{
+  const r = spawnSync(process.execPath, ['playtest/audio.mjs'], { encoding: 'utf8' });
+  process.stdout.write(r.stdout.split('\n').map((l) => '  ' + l).join('\n') + '\n');
+  checks++;
+  if (r.status !== 0) failures.push('audio check failed: ' + (r.stdout.split('FAIL').at(-1) || r.stderr).trim());
+}
 
 for (const e of consoleErrors) failures.push('console: ' + e);
 console.log(`\n${checks} checks, ${failures.length} failures, ${consoleErrors.length} console errors`);

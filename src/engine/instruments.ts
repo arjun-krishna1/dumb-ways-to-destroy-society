@@ -94,11 +94,50 @@ const whistle: Instrument = (v, f, dur, vel) => {
   lfo.stop(t + len + 0.05);
 };
 
+/** Plucked bass: triangle body plus a quiet 2nd/3rd harmonic so it still reads on phone speakers. */
 const bass: Instrument = (v, f, dur, vel) => {
   const t = v.t;
   const g = gain(v);
   env(g, t, 0.3 * vel, 0.006, Math.min(0.35, dur + 0.05));
   osc(v, 'triangle', f, t, t + 0.45, g);
+  const h = gain(v);
+  env(h, t, 0.07 * vel, 0.004, Math.min(0.18, dur));
+  osc(v, 'sine', f * 2, t, t + 0.25, h);
+  osc(v, 'sine', f * 3, t, t + 0.2, h);
+};
+
+/** Glockenspiel: bright sine partials with a long ring. */
+const glock: Instrument = (v, f, dur, vel) => {
+  const t = v.t;
+  for (const [m, a, d] of [[1, 0.08, 1.2], [2.76, 0.025, 0.4], [5.4, 0.012, 0.2]] as const) {
+    const g = gain(v);
+    env(g, t, a * vel, 0.002, Math.min(d, 0.3 + dur));
+    osc(v, 'sine', f * m, t, t + Math.min(d, 0.3 + dur) + 0.05, g);
+  }
+};
+
+/** Handclap: three quick bandpassed noise slaps. */
+const clap: Instrument = (v, _f, _dur, vel) => {
+  const t = v.t;
+  const bp = filter(v, 'bandpass', 1500, 1.2);
+  const g = gain(v, bp);
+  g.gain.setValueAtTime(0.0001, t);
+  for (let i = 0; i < 3; i++) {
+    g.gain.linearRampToValueAtTime(0.32 * vel, t + i * 0.011 + 0.002);
+    g.gain.linearRampToValueAtTime(0.04 * vel, t + i * 0.011 + 0.009);
+  }
+  g.gain.linearRampToValueAtTime(0.2 * vel, t + 0.036);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  noiseSrc(v, t, 0.16, g);
+};
+
+/** Closed hi-hat tick. */
+const hat: Instrument = (v, _f, _dur, vel) => {
+  const t = v.t;
+  const hp = filter(v, 'highpass', 8000, 0.8);
+  const g = gain(v, hp);
+  env(g, t, 0.06 * vel, 0.001, 0.03);
+  noiseSrc(v, t, 0.05, g);
 };
 
 const shaker: Instrument = (v, _f, _dur, vel) => {
@@ -125,5 +164,5 @@ const kick: Instrument = (v, _f, _dur, vel) => {
   o.frequency.exponentialRampToValueAtTime(48, t + 0.14);
 };
 
-export const INSTRUMENTS = { marimba, uke, whistle, bass, shaker, block, kick } satisfies Record<string, Instrument>;
+export const INSTRUMENTS = { marimba, uke, whistle, bass, shaker, block, kick, glock, clap, hat } satisfies Record<string, Instrument>;
 export type InstrumentName = keyof typeof INSTRUMENTS;

@@ -109,6 +109,8 @@ export interface RawPointer {
 export class DomInput {
   readonly pointerQueue: RawPointer[] = [];
   readonly keyQueue: KeyName[] = [];
+  /** Wheel / trackpad scroll in CSS pixels (positive = down). */
+  readonly wheelQueue: number[] = [];
   private activeId: number | null = null;
   /** Called on the first user gesture (audio unlock). */
   onFirstGesture?: () => void;
@@ -125,8 +127,14 @@ export class DomInput {
     // Stop iOS from scrolling/zooming the page under a drag.
     el.addEventListener('touchstart', (e) => e.preventDefault(), opts);
     el.addEventListener('touchmove', (e) => e.preventDefault(), opts);
+    el.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const k = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 600 : 1;
+      this.wheelQueue.push(e.deltaY * k);
+    }, opts);
     window.addEventListener('keydown', (e) => this.onKey(e));
     window.addEventListener('keyup', (e) => {
+      if (isNativeTarget(e) && (e.key === ' ' || e.key === 'Enter')) return;
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         this.keyQueue.push('primaryUp');
@@ -176,6 +184,9 @@ export class DomInput {
     };
     let k = map[e.key];
     if (!k) return;
+    // Enter/Space on a real link over the canvas (source links) keeps its native behaviour.
+    if (isNativeTarget(e) && k === 'primary') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === 'next' && e.shiftKey) k = 'prev';
     if (e.repeat && k === 'primary') {
       e.preventDefault();
@@ -185,4 +196,10 @@ export class DomInput {
     this.gesture();
     this.keyQueue.push(k);
   }
+}
+
+/** Key events aimed at a DOM link or selectable text laid over the canvas. */
+function isNativeTarget(e: Event): boolean {
+  const t = e.target as HTMLElement | null;
+  return !!t && (t.tagName === 'A' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA');
 }

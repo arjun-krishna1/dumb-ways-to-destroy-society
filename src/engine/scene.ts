@@ -16,6 +16,10 @@ export interface Scene {
   /** Raw pointer events; return true to consume them (the run scene hands them to the microgame). */
   raw?(type: RawType, x: number, y: number): boolean;
   key?(k: KeyName): void;
+  /** Mouse wheel / trackpad scroll in stage pixels (positive = down). */
+  wheel?(dy: number): void;
+  /** The tab was hidden: freeze anything timed (the run scene shows a pause card). */
+  pause?(): void;
   /** One-line state for the debug overlay and tests. */
   debug?(): Record<string, unknown>;
 }
