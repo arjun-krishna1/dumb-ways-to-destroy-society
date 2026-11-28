@@ -3,3 +3,4 @@ dist/
 artifact/
 playtest/server-root/
 *.log
+playtest/screens/

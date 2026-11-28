@@ -19,6 +19,8 @@ export interface OttoArm {
   to: Pt;
   /** 'mitten' (default), 'palm' (a big flat hand for blocking), 'point', 'hold'. */
   hand?: 'mitten' | 'palm' | 'point' | 'none';
+  /** Hand radius in px (default scales with Otto). */
+  size?: number;
   /** Bend of the arm in px (+/-). */
   bend?: number;
 }
@@ -117,7 +119,7 @@ export function drawOtto(g: G, o: OttoOptions): OttoRig {
   g.quadraticCurveTo(tip.x * 0.2, (-r + tip.y) / 2, tip.x, tip.y);
   g.stroke();
   const ballR = Math.max(4, r * 0.13);
-  const ballSprite = o.silhouette ? undefined : sprites.first('otto-ball', 'otto-antenna-ball', 'otto-antenna');
+  const ballSprite = o.silhouette || o.ballColour ? undefined : sprites.first('otto-ball', 'otto-antenna-ball', 'otto-antenna');
   if (ballSprite) g.drawImage(ballSprite.img, tip.x - ballR * 1.1, tip.y - ballR * 1.1, ballR * 2.2, ballR * 2.2);
   else if (!o.silhouette) {
     g.fillStyle = o.ballColour ?? C.red;
@@ -181,17 +183,15 @@ export function drawOtto(g: G, o: OttoOptions): OttoRig {
     g.save();
     g.strokeStyle = 'rgba(27,33,64,0.28)';
     g.lineWidth = Math.max(1.5, lw * 0.4);
+    // a hatch seam across the crown (kept off the lower half so it never reads as a mouth)
     g.beginPath();
-    g.arc(0, r * 0.1, r * 0.82, Math.PI * 0.18, Math.PI * 0.82);
+    g.arc(0, r * 0.25, r * 0.95, Math.PI * 1.28, Math.PI * 1.72);
     g.stroke();
     if (version >= 3) {
-      g.beginPath();
-      g.arc(0, -r * 0.2, r * 0.82, Math.PI * 1.25, Math.PI * 1.75);
-      g.stroke();
       g.fillStyle = 'rgba(27,33,64,0.3)';
-      for (const s of [-1, 1]) {
+      for (const a of [1.36, 1.5, 1.64]) {
         g.beginPath();
-        g.arc(s * r * 0.62, r * 0.55, r * 0.035, 0, Math.PI * 2);
+        g.arc(Math.cos(a * Math.PI) * r * 0.82, r * 0.25 + Math.sin(a * Math.PI) * r * 0.82, r * 0.03, 0, Math.PI * 2);
         g.fill();
       }
     }
@@ -385,7 +385,7 @@ function drawHand(g: G, arm: OttoArm, r: number, lw: number, side: number): void
   g.lineWidth = Math.max(2, lw * 0.75);
   g.fillStyle = '#FBFAF6';
   if (h === 'palm') {
-    const s = Math.max(14, r * 0.34);
+    const s = arm.size ?? Math.max(14, r * 0.34);
     g.beginPath();
     g.ellipse(0, 0, s, s * 0.78, 0, 0, Math.PI * 2);
     g.fill();
@@ -399,7 +399,7 @@ function drawHand(g: G, arm: OttoArm, r: number, lw: number, side: number): void
       g.stroke();
     }
   } else {
-    const s = Math.max(7, r * 0.16);
+    const s = arm.size ?? Math.max(7, r * 0.16);
     g.beginPath();
     g.arc(0, 0, s, 0, Math.PI * 2);
     g.fill();

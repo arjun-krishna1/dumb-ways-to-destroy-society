@@ -26,7 +26,7 @@ function makeGrainCanvas(): HTMLCanvasElement | OffscreenCanvas | null {
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 1400; i++) {
     const dark = rnd() < 0.5;
-    g.fillStyle = dark ? `rgba(27,33,64,${0.05 + rnd() * 0.08})` : `rgba(255,255,255,${0.12 + rnd() * 0.2})`;
+    g.fillStyle = dark ? `rgba(27,33,64,${0.025 + rnd() * 0.05})` : `rgba(255,255,255,${0.1 + rnd() * 0.16})`;
     const w = 1 + rnd() * 2.2;
     g.fillRect(rnd() * size, rnd() * size, w, w * (0.5 + rnd()));
   }

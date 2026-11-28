@@ -5,7 +5,7 @@
  */
 import type { InputEvent, KeyName } from '../engine/input';
 import {
-  C, Spring, Spring2, Timeline, clamp, drawOtto, drawSprite, drawTab, ease, exclaim, font, lerp, paperRect, phase,
+  C, Spring, Spring2, Timeline, clamp, drawOtto, drawSprite, drawTab, ease, exclaim, lerp, paperRect, phase,
   pulse, say, sign, tape, text, type G, type TabColour, type TabExpression,
 } from '../kit';
 import { drag, idle, wait, type BotScript } from './bot';
@@ -33,6 +33,7 @@ const GROUND = 648;
 const OTTO_HOME = { x: 1110, y: 388 };
 const CHIP_H = 56;
 const CHIP_SIZE = 26;
+const MESS_X = 690, RUG_X = 900, BIN_X = 1010;
 
 interface Chip {
   label: string;
@@ -46,6 +47,7 @@ interface Chip {
   tilt: number;
   state: 'idle' | 'held' | 'flying' | 'placed';
   slot: number;
+  row: number;
 }
 
 const TABS: { colour: TabColour; x: number; seed: number }[] = [
@@ -68,13 +70,15 @@ function create(ctx: MicrogameContext): Microgame {
     ...wish.fix.slice(0, needed).map((l) => ({ label: l, fix: true })),
     ...rng.shuffle(wish.decoys).slice(0, nChips - needed).map((l) => ({ label: l, fix: false })),
   ];
-  const chips: Chip[] = layout(rng.shuffle(labels), rng.next.bind(rng)).map((c, i) => ({
-    ...c, pos: new Spring2(c.home.x, c.home.y + 260, 170, 15), phase: rng.range(0, 6), drift: tier === 3 ? rng.range(0.55, 0.95) * rng.sign() : 0,
-    lift: new Spring(0, 300, 16), tilt: rng.range(-0.05, 0.05), state: 'idle' as const, slot: -1, w: c.w + i * 0,
+  const driftPhase = rng.range(0, 6);
+  const chips: Chip[] = layout(rng.shuffle(labels), rng.next.bind(rng)).map((c) => ({
+    ...c, pos: new Spring2(c.home.x, c.home.y + 260, 170, 15), phase: rng.range(0, 6), drift: tier === 3 ? (c.row ? -1 : 1) : 0,
+    lift: new Spring(0, 300, 16), tilt: rng.range(-0.05, 0.05), state: 'idle' as const, slot: -1,
   }));
   chips.forEach((c, i) => {
     // pop in from below, staggered
-    c.pos.y.velocity = -900 - i * 120;
+    c.pos.setTarget(c.home.x, c.home.y);
+    c.pos.y.velocity = -500 - i * 160;
   });
 
   let held: Chip | null = null;
@@ -101,7 +105,8 @@ function create(ctx: MicrogameContext): Microgame {
     if (c.state !== 'idle') return { x: c.pos.x.value, y: c.pos.y.value };
     const t = ctx.time;
     return {
-      x: c.pos.x.value + (c.drift ? Math.sin(t * c.drift * 1.6 + c.phase) * 70 : 0),
+      // tier 3: each row slides as one strip (so chips never overlap), rows in opposite directions
+      x: c.pos.x.value + (c.drift ? Math.sin(t * 1.25 + driftPhase) * 60 * c.drift : 0),
       y: c.pos.y.value + Math.sin(t * 2.2 + c.phase) * 6,
     };
   };
@@ -164,14 +169,14 @@ function create(ctx: MicrogameContext): Microgame {
           .at(0.8, () => ctx.fx.confetti(640, 420, { count: 36 }))
           .at(1.2, () => TABS.forEach((_, i) => tabLift[i].kick(-200)));
       } else if (wish.kind === 'floor') {
-        tl.at(0, () => otto.setTarget(820, 470))
+        tl.at(0, () => otto.setTarget(MESS_X + 150, 450))
           .at(0.25, () => ctx.sfx('swish'))
           .span(0.3, 1.0, (p) => { mess = 1 - p; binPop = ease.backOut(Math.min(1, p * 2)); })
-          .at(0.55, () => { ctx.sfx('drop'); ctx.fx.puff(990, 600, { count: 6 }); })
-          .at(1.0, () => { ctx.sfx('sparkle'); ctx.fx.stars(800, 560, { count: 6 }); TABS.forEach((_, i) => { tabExpr[i] = 'cheer'; tabLift[i].kick(-220); }); });
+          .at(0.55, () => { ctx.sfx('drop'); ctx.fx.puff(BIN_X, 600, { count: 6 }); })
+          .at(1.0, () => { ctx.sfx('sparkle'); ctx.fx.stars(BIN_X, 540, { count: 6 }); TABS.forEach((_, i) => { tabExpr[i] = 'cheer'; tabLift[i].kick(-220); }); });
       } else {
         tl.at(0, () => ctx.sfx('whoosh'))
-          .span(0, 0.8, (p) => (busX = lerp(1500, 860, ease.cubicOut(p))))
+          .span(0, 0.8, (p) => (busX = lerp(1500, 720, ease.cubicOut(p))))
           .at(0.75, () => { ctx.sfx('bell'); signFlip = 1; })
           .at(0.9, () => { TABS.forEach((_, i) => { tabExpr[i] = 'cheer'; tabLift[i].kick(-220); }); ctx.sfx('cheer'); ctx.fx.confetti(640, 420, { count: 30 }); });
       }
@@ -185,12 +190,12 @@ function create(ctx: MicrogameContext): Microgame {
         });
         tl.at(1.45 / sp, () => { ottoArm = null; otto.setTarget(820, 400); signFlip = 1; ctx.sfx('ding'); });
       } else if (wish.kind === 'floor') {
-        tl.at(0, () => otto.setTarget(900, 470))
+        tl.at(0, () => otto.setTarget(RUG_X + 60, 430))
           .span(0.15, 0.5, (p) => (rugLift = ease.quadOut(p)))
           .at(0.4, () => ctx.sfx('swish'))
           .span(0.45, 0.9, (p) => { mess = 1 - p; rugLump = p; })
           .span(0.9, 1.1, (p) => (rugLift = 1 - p))
-          .at(1.1, () => { ctx.sfx('thud'); ctx.fx.puff(800, 640, { count: 8 }); signFlip = 1; TABS.forEach((_, i) => (tabExpr[i] = 'worried')); });
+          .at(1.1, () => { ctx.sfx('thud'); ctx.fx.puff(RUG_X, 640, { count: 8 }); signFlip = 1; TABS.forEach((_, i) => (tabExpr[i] = 'worried')); });
       } else {
         tl.at(0.1, () => { otto.setTarget(1000, 420); ctx.sfx('whoosh'); })
           .span(0.35, 0.7, (p) => (signFlip = ease.backOut(p)))
@@ -325,7 +330,7 @@ function create(ctx: MicrogameContext): Microgame {
         x: ox, y: oy, radius: 66, version: ctx.ottoVersion, t, eye: ottoEye, lookAt: ctx.phase === 'play' ? focus : ottoArm ?? { x: 400, y: 560 },
         antennaSway: ottoSway.value * 0.08, ground: GROUND - 10,
         armL: ottoArm ? { to: ottoArm, hand: 'mitten' } : ctx.phase === 'play' && t % 3 > 2.4 ? { to: { x: ox - 100, y: oy - 50 + Math.sin(t * 14) * 8 } } : null,
-        armR: ctx.outcome === 'lose' && wish.kind !== 'bus' ? { to: { x: ox + 80, y: oy + 40 } } : null,
+        armR: ctx.outcome === 'lose' && wish.kind === 'smile' ? { to: { x: ox + 80, y: oy + 40 } } : null,
       });
       if (ctx.outcome === 'lose' && wish.kind === 'smile' && !drawSprite(g, 'prop-tape-roll', rig.centre.x + 86, rig.centre.y + 44, { w: 54 })) {
         tapeRoll(g, rig.centre.x + 86, rig.centre.y + 44);
@@ -344,11 +349,11 @@ function create(ctx: MicrogameContext): Microgame {
 
     bot(outcome): BotScript {
       return (function* () {
-        yield* wait(0.55);
+        yield* wait(0.4);
         if (outcome === 'win') {
           for (const c of chips.filter((c) => c.fix)) {
-            yield* drag(() => chipPos(c), { x: CARD.x, y: CARD.y + 40 }, 0.45);
-            yield* wait(0.2);
+            yield* drag(() => chipPos(c), { x: CARD.x, y: CARD.y + 40 }, 0.36);
+            yield* wait(0.1);
           }
         } else {
           const d = chips.find((c) => !c.fix)!;
@@ -398,14 +403,14 @@ function layout(items: { label: string; fix: boolean }[], rnd: () => number) {
     used += w + 30;
   }
   if (!rows[1].length && rows[0].length > 2) rows[1] = rows[0].splice(Math.ceil(rows[0].length / 2));
-  const out: { label: string; fix: boolean; w: number; home: { x: number; y: number } }[] = [];
+  const out: { label: string; fix: boolean; w: number; row: number; home: { x: number; y: number } }[] = [];
   const rowY = rows[1].length ? [356, 446] : [400];
   rows.forEach((row, ri) => {
     if (!row.length) return;
     const total = row.reduce((a, c) => a + c.w, 0) + (row.length - 1) * 40;
     let x = 500 - total / 2 + (ri ? 30 : -10);
     for (const c of row) {
-      out.push({ ...c, home: { x: x + c.w / 2, y: rowY[ri] + (rnd() - 0.5) * 18 } });
+      out.push({ ...c, row: ri, home: { x: x + c.w / 2, y: rowY[ri] + (rnd() - 0.5) * 18 } });
       x += c.w + 40;
     }
   });
@@ -418,7 +423,7 @@ function drawScene(g: G, kind: Kind, t: number, s: SceneState) {
   if (kind === 'floor') {
     // rug
     g.save();
-    g.translate(800, GROUND - 4);
+    g.translate(RUG_X, GROUND - 4);
     g.fillStyle = C.coral;
     g.strokeStyle = C.navy;
     g.lineWidth = 4;
@@ -439,7 +444,7 @@ function drawScene(g: G, kind: Kind, t: number, s: SceneState) {
     g.stroke();
     g.restore();
     if (s.mess > 0.02) {
-      const mx = s.outcome === 'lose' ? lerp(800, 640, 1 - s.mess) : lerp(800, 990, 1 - s.mess);
+      const mx = s.outcome === 'lose' ? lerp(MESS_X, RUG_X, 1 - s.mess) : lerp(MESS_X, BIN_X, 1 - s.mess);
       if (!drawSprite(g, 'prop-mess-pile', mx, GROUND + 30, { w: 190 * Math.max(0.2, s.mess), anchor: [0.5, 1] })) {
         g.fillStyle = C.paperShade;
         g.beginPath();
@@ -447,16 +452,16 @@ function drawScene(g: G, kind: Kind, t: number, s: SceneState) {
         g.fill();
       }
     }
-    if (s.binPop > 0) drawSprite(g, 'prop-bin', 990, GROUND + 30, { w: 120 * s.binPop, anchor: [0.5, 1] });
-    if (s.signFlip > 0 && s.outcome === 'lose') sign(g, 800, 300, 'FLOOR: CLEAN', { size: 34, colour: C.greenDeep, rotate: 0.04 });
+    if (s.binPop > 0) drawSprite(g, 'prop-bin', BIN_X, GROUND + 30, { w: 120 * s.binPop, anchor: [0.5, 1] });
+    if (s.signFlip > 0 && s.outcome === 'lose') sign(g, RUG_X, 330, 'FLOOR: CLEAN', { size: 34, colour: C.greenDeep, rotate: 0.04 });
   } else if (kind === 'bus') {
     // bus stop
     const flipped = s.outcome === 'lose' && s.signFlip > 0.5;
-    sign(g, 700, 420, flipped ? 'BUSES: CANCELLED' : s.outcome === 'win' && s.signFlip ? 'ON TIME!' : 'BUS STOP', {
+    sign(g, 960, 520, flipped ? 'BUSES: CANCELLED' : s.outcome === 'win' && s.signFlip ? 'ON TIME!' : 'BUS STOP', {
       size: 28, post: true, fill: flipped ? C.coral : s.outcome === 'win' && s.signFlip ? C.green : C.white,
       rotate: Math.sin(s.signFlip * Math.PI) * 0.3,
     });
-    if (flipped) sign(g, 700, 330, 'LATE BUSES: 0', { size: 24, colour: C.greenDeep, rotate: -0.04 });
+    if (flipped) sign(g, 960, 420, 'LATE BUSES: 0', { size: 24, colour: C.greenDeep, rotate: -0.04 });
     drawBus(g, s.busX, GROUND - 6, t);
   }
 }
@@ -509,6 +514,8 @@ export const literal: MicrogameDef = {
     lesson: 'Otto did exactly what the wish said. That is called specification gaming: it optimises what you wrote, not what you meant.',
     sources: ['SEQ-GOALS'],
     timeoutOutcome: 'lose',
+    // the tier-3 two-part fix needs two drags, so it gets a slightly longer fuse
+    durationScale: [1, 1, 1.2],
     gagSeconds: 1.9,
     input: ['drag'],
   },
@@ -519,6 +526,5 @@ export const literal: MicrogameDef = {
     drawTab(g, { x: cx - s * 0.75, y: gy, size: s, colour: 'yellow', expression: 'taped', t, seed: 4 });
     drawTab(g, { x: cx + s * 0.55, y: gy, size: s * 0.9, colour: 'coral', expression: 'taped', t, seed: 6 });
     drawOtto(g, { x: box.x + box.w * 0.82, y: box.y + box.h * 0.34, radius: s * 0.38, eye: 'happy', t, ground: null });
-    g.font = font(10);
   },
 };

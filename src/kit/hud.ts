@@ -30,7 +30,7 @@ export function drawVerbPill(g: G, verb: string, o: { x?: number; y?: number; po
 export type TokenState = 'full' | 'spent' | 'removed';
 
 /** Do-over tokens, right-aligned. `removing` (0..1 per token) animates the Act 3 removal. */
-export function drawTokens(g: G, states: TokenState[], o: { right?: number; y?: number; t?: number; removing?: number[]; label?: string } = {}): void {
+export function drawTokens(g: G, states: TokenState[], o: { right?: number; y?: number; t?: number; removing?: number[]; label?: string; dash?: string } = {}): void {
   const right = o.right ?? W - 32;
   const y = o.y ?? 53;
   const r = 22, gap = 58;
@@ -43,7 +43,7 @@ export function drawTokens(g: G, states: TokenState[], o: { right?: number; y?: 
     g.translate(cx, y);
     if (st === 'removed' || rm >= 1) {
       g.setLineDash([6, 6]);
-      g.strokeStyle = 'rgba(27,33,64,0.55)';
+      g.strokeStyle = o.dash ?? 'rgba(27,33,64,0.55)';
       g.lineWidth = 3;
       g.beginPath();
       g.arc(0, 0, r, 0, Math.PI * 2);

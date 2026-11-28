@@ -19,7 +19,7 @@ export interface InputEvent {
   fromKey?: boolean;
 }
 
-export type KeyName = 'primary' | 'primaryUp' | 'next' | 'prev' | 'back' | 'debug' | 'mute' | 'up' | 'down' | 'left' | 'right';
+export type KeyName = 'primary' | 'primaryUp' | 'next' | 'prev' | 'back' | 'debug' | 'mute' | 'debugWin' | 'debugLose' | 'debugNext' | 'debugFast' | 'up' | 'down' | 'left' | 'right';
 
 export interface PointerState {
   x: number;
@@ -172,7 +172,7 @@ export class DomInput {
   private onKey(e: KeyboardEvent): void {
     const map: Record<string, KeyName> = {
       ' ': 'primary', Enter: 'primary', Tab: 'next', ArrowRight: 'right', ArrowLeft: 'left', ArrowUp: 'up',
-      ArrowDown: 'down', Escape: 'back', Backspace: 'back', '`': 'debug', m: 'mute', M: 'mute',
+      ArrowDown: 'down', Escape: 'back', Backspace: 'back', '`': 'debug', m: 'mute', M: 'mute', w: 'debugWin', l: 'debugLose', n: 'debugNext', f: 'debugFast',
     };
     let k = map[e.key];
     if (!k) return;
