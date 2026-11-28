@@ -1,19 +1,25 @@
 /**
- * 2.2 Alarm Beats Lock — PLACE IT!
+ * 2.2 Alarm Beats Lock — LOCK AND BELL!
  * Night in Tabletop. A masked burglar Tab tiptoes up to the door. Tap (or drag) locks and bells
  * from the tray onto the door's slots. Locks only slow the burglar down: each one gets picked.
  * A bell rings the moment someone fiddles with a lock, waking the town. So a door needs at least
  * one lock (something to fiddle with) and one bell (someone finds out). All locks and no bell:
  * a quiet, patient break-in.
  *
+ * A "house rules" poster states the rule up front in pictures: lock + bell = tick, lock + lock +
+ * lock = cross. Drops land where the pointer is; an item still in the hand when the fuse ends is
+ * dropped before the doors are judged.
+ *
  * Tier 1: one door, 3 slots. Tier 2: two doors (a second burglar abseils from the roof).
- * Tier 3: two doors, faster burglars, and a cardboard fake bell in the tray.
+ * Tier 3: two doors, faster burglars, and a cardboard fake bell in the tray. On a short Overtime
+ * fuse tiers 2–3 drop to one door (tier 3 keeps the fake bell).
  */
 import type { InputEvent, KeyName } from '../engine/input';
 import {
   C, Spring, Spring2, Timeline, clamp, drawSprite, drawTab, ease, exclaim, lerp, paperPoly, paperRect,
   text, type G, type Pt, type TabExpression,
 } from '../kit';
+import { backing, crossBadge, tickBadge } from '../kit/act2';
 import { idle, tap, wait, waitUntil, type BotScript } from './bot';
 import { tierValue, type Microgame, type MicrogameContext, type MicrogameDef, type Outcome } from './types';
 
@@ -74,11 +80,17 @@ interface Tuning { doors: number[]; slots: number; arrive: number[]; pick: numbe
 
 function create(ctx: MicrogameContext): Microgame {
   const { rng, tier } = ctx;
-  const k = clamp(ctx.duration / 6, 0.45, 1);
+  const k = clamp(ctx.duration / 6, 0.6, 1);
+  // Overtime at high tempo: cut content (one door) rather than stretch the fuse
+  const short = ctx.duration < 3.3;
   const T = tierValue<Tuning>(tier, [
-    { doors: [430], slots: 3, arrive: [2.3], pick: 1.1, locks: 3, bells: 1, fakes: 0 },
-    { doors: [300, 640], slots: 2, arrive: [2.0, 2.6], pick: 0.95, locks: 3, bells: 2, fakes: 0 },
-    { doors: [300, 640], slots: 2, arrive: [1.9, 2.35], pick: 0.85, locks: 3, bells: 2, fakes: 1 },
+    { doors: [430], slots: 3, arrive: [2.4], pick: 1.1, locks: 3, bells: 1, fakes: 0 },
+    short
+      ? { doors: [430], slots: 3, arrive: [2.6], pick: 1.0, locks: 2, bells: 1, fakes: 0 }
+      : { doors: [300, 640], slots: 2, arrive: [2.5, 3.1], pick: 1.0, locks: 3, bells: 2, fakes: 0 },
+    short
+      ? { doors: [430], slots: 3, arrive: [2.6], pick: 0.95, locks: 2, bells: 1, fakes: 1 }
+      : { doors: [300, 640], slots: 2, arrive: [2.5, 3.0], pick: 0.9, locks: 3, bells: 2, fakes: 1 },
   ]);
   const pickDur = T.pick * k;
   const houseL = T.doors[0] - (T.doors.length === 1 ? 250 : 180);
@@ -110,7 +122,7 @@ function create(ctx: MicrogameContext): Microgame {
     const standX = rope ? x + 150 : x - 150;
     const b: Burglar = {
       from: rope ? 'rope' : 'left', x: rope ? standX : START_X, y: rope ? ROPE_Y0 : GROUND, standX,
-      arriveAt: Math.max(0.9, T.arrive[i] * k), state: 'approach', picking: null, pickT: 0, bellT: 0,
+      arriveAt: Math.max(1.3, T.arrive[i] * k), state: 'approach', picking: null, pickT: 0, bellT: 0,
       expr: 'determined', squash: new Spring(1, 380, 12), lift: new Spring(0, 260, 12), walk: 0, sack: 0, alpha: 1, armsUp: false,
     };
     return { x, slots: Array(T.slots).fill(null), burglar: b, caught: false, breached: false, open: 0, shake: new Spring(0, 400, 8), ringing: -1 };
@@ -141,8 +153,9 @@ function create(ctx: MicrogameContext): Microgame {
   const safe = (d: Door) => d.caught || (hasBell(d) && unpicked(d).length > 0);
   const doomed = (d: Door) => d.breached || (!safe(d) && full(d));
 
+  let judging = false; // set while onTimeout settles an item still in the player's hand
   const checkResolve = () => {
-    if (ctx.phase !== 'play') return;
+    if (ctx.phase !== 'play' || judging) return;
     if (doors.some(doomed)) ctx.lose();
     else if (doors.every(safe)) ctx.win();
   };
@@ -181,7 +194,7 @@ function create(ctx: MicrogameContext): Microgame {
   const dropAt = (it: Item, x: number, y: number) => {
     let best: { d: number; s: number; dist: number } | null = null;
     doors.forEach((door, d) => {
-      if (Math.abs(x - door.x) > DOOR_W * 0.75 || y < GROUND - DOOR_H - 60 || y > GROUND + 20) return;
+      if (Math.abs(x - door.x) > DOOR_W * 0.95 || y < GROUND - DOOR_H - 90 || y > GROUND + 40) return;
       door.slots.forEach((sl, s) => {
         if (sl) return;
         const p = slotPos(d, s);
@@ -414,7 +427,7 @@ function create(ctx: MicrogameContext): Microgame {
         const moved = Math.hypot(e.x - downAt.x, e.y - downAt.y);
         if (moved < 24 && ctx.time - downAt.t < 0.4) {
           if (!autoPlace(it)) dropAt(it, -999, -999);
-        } else dropAt(it, it.pos.x.value, it.pos.y.value + 10);
+        } else dropAt(it, e.x, e.y);
       }
     },
 
@@ -446,7 +459,17 @@ function create(ctx: MicrogameContext): Microgame {
 
     primaryTarget: () => null,
 
-    onTimeout: () => (doors.every(safe) ? 'win' : 'lose'),
+    onTimeout: () => {
+      // an item still in the hand lands where the pointer is before the door is judged
+      if (held) {
+        const it = held;
+        held = null;
+        judging = true;
+        dropAt(it, ctx.pointer.x, ctx.pointer.y);
+        judging = false;
+      }
+      return doors.every(safe) ? 'win' : 'lose';
+    },
 
     onResolve(outcome) {
       startGag(outcome);
@@ -459,7 +482,9 @@ function create(ctx: MicrogameContext): Microgame {
       g.fillStyle = `rgba(27,33,64,${0.42 * (1 - lightsOn)})`;
       g.fillRect(0, 0, 1280, 720);
       g.restore();
-      drawMoon(g, T.doors.length === 1 ? 760 : 900, 170, 1 - lightsOn);
+      drawMoon(g, T.doors.length === 1 ? 740 : 800, 150, 1 - lightsOn);
+      // the house rules, in pictures: a lock and a bell = safe; only locks = not safe
+      drawRules(g, TRAY_X, 222, T.doors.length === 1 ? 1 : 0);
 
       // ---- house front
       drawHouse(g, houseL, houseR, lightsOn);
@@ -491,7 +516,8 @@ function create(ctx: MicrogameContext): Microgame {
         }));
       }
 
-      // ---- tray shelves
+      // ---- tray shelves, on a paper-white backing so the items pop off the night wash
+      backing(g, TRAY_X - 190, rowY[0] - 76, 380, rowY[rowY.length - 1] - rowY[0] + 150, { alpha: 0.7, radius: 30, feather: 18 });
       drawTrays(g, TRAY_X, rowY, rows.map((r) => r.length));
 
       // ---- items
@@ -596,7 +622,7 @@ function create(ctx: MicrogameContext): Microgame {
     g.globalAlpha *= b.alpha;
     if (b.sack > 0) drawSack(g, b.x - facing * 52, b.y - 120 - Math.max(0, -b.lift.value));
     const rig = drawTab(g, {
-      x: b.x, y: b.y, size: 104, colour: 'navy', expression: b.expr, t, seed: 40 + d.x,
+      x: b.x, y: b.y, size: 116, colour: 'navy', expression: b.expr, t, seed: 40 + d.x,
       accessory: 'mask', arms, lift: Math.max(0, -b.lift.value), squash: b.squash.value,
       walk: moving ? b.walk : undefined, lookAt: lockP ?? (b.state === 'caught' ? { x: b.x, y: 200 } : { x: d.x, y: GROUND - 200 }),
       tilt: b.state === 'approach' && b.from === 'left' ? 0.06 * Math.sin(b.walk) : 0,
@@ -817,6 +843,39 @@ function drawMoon(g: G, x: number, y: number, a: number) {
   g.restore();
 }
 
+function drawRules(g: G, cx: number, cy: number, seed: number) {
+  const w = 330, h = 160;
+  g.save();
+  g.translate(cx, cy);
+  g.rotate(seed ? -0.02 : 0.02);
+  paperRect(g, -w / 2, -h / 2, w, h, { fill: C.paper, radius: 14, lineWidth: 4, lift: 6, seed: 77 + seed });
+  // pins
+  for (const px of [-w / 2 + 18, w / 2 - 18]) {
+    g.fillStyle = C.red;
+    g.beginPath();
+    g.arc(px, -h / 2 + 16, 6, 0, Math.PI * 2);
+    g.fill();
+  }
+  const icon = (kind: 'lock' | 'bell', x: number, y: number) => {
+    if (kind === 'lock') {
+      if (!drawSprite(g, 'prop-padlock', x, y, { w: 46 })) { g.save(); g.translate(x, y); g.scale(0.7, 0.7); lockInCode(g, true); g.restore(); }
+    } else if (!drawSprite(g, 'prop-bell', x, y - 26, { w: 50, anchor: [0.5, 0] })) { g.save(); g.translate(x, y - 26); g.scale(0.7, 0.7); bellInCode(g, C.yellow, true); g.restore(); }
+  };
+  // row 1: lock + bell = tick
+  icon('lock', -110, -36);
+  text(g, '+', -62, -34, { size: 34, colour: C.navy });
+  icon('bell', -14, -36);
+  text(g, '=', 50, -34, { size: 34, colour: C.navy });
+  tickBadge(g, 110, -36, 24);
+  // row 2: lock lock lock = cross
+  icon('lock', -122, 38);
+  icon('lock', -70, 38);
+  icon('lock', -18, 38);
+  text(g, '=', 50, 40, { size: 34, colour: C.navy });
+  crossBadge(g, 110, 38, 24);
+  g.restore();
+}
+
 function drawTrays(g: G, cx: number, rowY: number[], counts: number[]) {
   rowY.forEach((y, i) => {
     const w = Math.max(250, counts[i] * 112 + 40);
@@ -857,10 +916,10 @@ export const alarmlock: MicrogameDef = {
     id: 'alarmlock',
     number: '2.2',
     title: 'Alarm Beats Lock',
-    verb: 'PLACE IT!',
+    verb: 'LOCK AND BELL!',
     act: 2,
-    stamp: "Notice, don't just block",
-    lesson: 'A lock only has to fail once. An alarm makes the intruder succeed quietly every single time. Catching misuse matters more than refusing it.',
+    stamp: 'Notice, don’t just block',
+    lesson: 'A lock only has to fail once. With an alarm, the intruder must stay unnoticed every single time. Blocking helps; catching matters even more.',
     sources: ['SIX-DETECT'],
     timeoutOutcome: 'lose',
     gagSeconds: 2,
