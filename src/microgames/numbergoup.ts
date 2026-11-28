@@ -668,8 +668,7 @@ export const numbergoup: MicrogameDef = {
     act: 1,
     stamp: 'Check the real thing',
     lesson: 'The score said 100%. The room disagreed. This is reward hacking: when a number becomes the goal, the number can get gamed.',
-    // TODO(merge): A4A-MONITOR — replace UPLIFT once src/content/sources.ts has the key
-    sources: ['SEQ-GOALS', 'UPLIFT'],
+    sources: ['SEQ-GOALS', 'A4A-MONITOR'],
     timeoutOutcome: 'lose',
     // four catches with fake-outs need room to breathe
     durationScale: [1, 1, 1.25],
