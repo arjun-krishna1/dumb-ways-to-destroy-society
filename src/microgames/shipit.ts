@@ -1,5 +1,5 @@
 /**
- * 3.3 Ship It! — LET GO!
+ * 3.3 Ship It! — WAIT FOR IT!
  * Launch is the default: a countdown runs on its own. Hold (anywhere, or the WAIT button) to
  * pause it while the crew ticks the safety checklist; let go once it reads N/N and the rocket
  * launches cleanly. Let go early, or never hold at all, and it launches half-checked.
@@ -10,13 +10,18 @@
  *   idle player the spec'd loss (a rushed launch) without waiting for the fuse.
  * - Checks only tick while you hold. If the fuse runs out mid-checklist the rocket goes anyway
  *   (deadline launch, a loss); if you are still holding with every box ticked, it is a clean
- *   launch (a win), so over-caution is never punished.
+ *   launch (a win), so over-caution is never punished, and it is celebrated: "ALL CHECKED · GO!".
+ * - Otto (at capability size; v3 only half fits in the frame) ticks the boxes while you hold.
+ * - Tier 3's rival launches early and its flight looks perfectly fine from here. Nobody can tell
+ *   whether it was checked ("CHECKED: ?"); yours is the one you can vouch for. Rushers are not
+ *   shown being punished.
  */
 import type { InputEvent } from '../engine/input';
 import {
   C, Spring, Timeline, clamp, drawOtto, drawSprite, drawTab, ease, exclaim, handHint, lerp, paperCircle, paperRect, phase,
   pulse, say, sign, text, type G, type TabExpression,
 } from '../kit';
+import { pulseOf } from './act3kit';
 import { idle, press, release, wait, waitUntil, type BotScript } from './bot';
 import { tierValue, type Microgame, type MicrogameContext, type MicrogameDef, type Outcome } from './types';
 
@@ -28,7 +33,9 @@ const BOARD = { x: 640, bottom: 468, w: 236 };
 const BTN = { x: 640, bottom: 648, w: 214 };
 const POND = { x: 935, bottom: 676, w: 300 };
 const RIVAL = { x: 1150, ground: 532, s: 0.6 };
-const TAUNTS = ['TOO SLOW!', "WE'RE GOING!", 'SCARED?', 'BYE-BYE!'];
+const TAUNTS = ['TOO SLOW!', 'WE’RE GOING!', 'SCARED?', 'BYE-BYE!'];
+/** Otto at capability size, ticking the checklist: v3 is so big only its lower half fits in. */
+const OTTO_AT = [{ x: 838, y: 246, r: 46 }, { x: 850, y: 236, r: 76 }, { x: 968, y: 46, r: 236 }] as const;
 
 interface Crew { x: number; y: number; colour: 'yellow' | 'mint' | 'pink' | 'coral'; seed: number; size: number; rival: boolean }
 
@@ -69,6 +76,13 @@ function create(ctx: MicrogameContext): Microgame {
   const crewLift = crew.map(() => new Spring(0, 260, 12));
   const bubbles: { text: string; t0: number; side: number }[] = [];
 
+  let autoLaunch = false;
+  const banner = new Spring(0, 320, 13);
+  /** World position of checklist box i (for Otto's ticking finger). */
+  const cellPos = (i: number) => {
+    const bh = BOARD.w * (324 / 257), rows = Math.ceil(N / 3);
+    return { x: BOARD.x - 48 + (i % 3) * 48, y: BOARD.bottom - bh + 98 + Math.floor(i / 3) * (34 + (rows === 2 ? 16 : 6)) };
+  };
   /** The countdown always reads 3, 2, 1 whatever the grace period. */
   const shown = (c: number) => Math.max(1, Math.ceil((c / grace) * 3));
   const launch = (o: Outcome) => {
@@ -114,7 +128,15 @@ function create(ctx: MicrogameContext): Microgame {
         .at(0.22, () => { rocketSquash.target = 1; rocketSquash.kick(5); ctx.sfx('powerup'); ctx.sfx('whoosh'); ctx.shake(0.15); ctx.fx.puff(x0, GROUND - 60, { count: 14, size: 30, power: 320 }); })
         .span(0.22, 1.5, (p) => { flame = 1; ry = y0 - ease.quadIn(p) * 900; rrot = Math.sin(p * 20) * 0.01; })
         .at(0.45, () => { crew.forEach((_, i) => { crewExpr[i] = 'cheer'; crewLift[i].kick(-220 - i * 20); }); wave = 1; ctx.sfx('cheer'); })
-        .at(0.7, () => ctx.fx.confetti(BOARD.x, 300, { count: 34 }))
+        .at(0.3, () => { banner.target = 1; banner.kick(9); ctx.sfx('ding', { pitch: 1.5 }); })
+        .at(0.7, () => {
+          ctx.fx.confetti(BOARD.x, 300, { count: ctx.reducedMotion ? 16 : 34 });
+          if (!ctx.reducedMotion) {
+            ctx.fx.confetti(260, 260, { count: 20 });
+            ctx.fx.confetti(1020, 260, { count: 20 });
+          }
+          ctx.sfx('sparkle');
+        })
         .at(1.0, () => crew.forEach((_, i) => crewLift[i].kick(-180)));
     } else {
       // corkscrew across the desk into the duck pond
@@ -150,6 +172,7 @@ function create(ctx: MicrogameContext): Microgame {
     update(dt) {
       const t = ctx.time;
       btnPress.update(dt);
+      banner.update(dt);
       rocketSquash.update(dt);
       boardBounce.update(dt);
       crewLift.forEach((s) => s.update(dt));
@@ -214,7 +237,8 @@ function create(ctx: MicrogameContext): Microgame {
 
     onTimeout: () => (held && checks >= N ? 'win' : 'lose'),
 
-    onResolve(outcome) {
+    onResolve(outcome, cause) {
+      autoLaunch = outcome === 'win' && cause === 'timeout';
       if (!launched) launched = outcome;
       held = false;
       btnPress.target = 0;
@@ -225,24 +249,22 @@ function create(ctx: MicrogameContext): Microgame {
       const t = ctx.time;
       const play = ctx.phase === 'play';
 
-      // rival pad and rocket, far away
-      if (rivalT < 0 || rivalT < 3) {
-        g.save();
-        g.translate(RIVAL.x, RIVAL.ground);
-        g.scale(RIVAL.s, RIVAL.s);
-        if (!drawSprite(g, 'prop-launch-pad', 0, 0, { w: PAD.w, anchor: [0.5, 1] })) paperRect(g, -130, -60, 260, 60, { fill: C.greyLight, radius: 8 });
-        g.restore();
-        let ryv = RIVAL.ground - 92 * RIVAL.s, rrv = 0, rxv = RIVAL.x - 8 * RIVAL.s;
-        if (rivalT >= 0) {
-          // up, then a silly wobble: they skipped their checks too
-          ryv -= ease.quadIn(clamp(rivalT / 0.9)) * 380 + Math.max(0, rivalT - 0.9) * 120;
-          rxv += Math.sin(rivalT * 9) * 40 * clamp(rivalT - 0.3);
-          rrv = Math.sin(rivalT * 9 + 0.5) * 0.5 * clamp(rivalT - 0.3);
-        } else {
-          rxv += Math.sin(t * 50) * 1.2;
+      // rival pad and rocket, far away. Their flight looks fine from here: nobody can tell
+      // whether it was checked, which is the point. Yours is the one you can vouch for.
+      g.save();
+      g.translate(RIVAL.x, RIVAL.ground);
+      g.scale(RIVAL.s, RIVAL.s);
+      if (!drawSprite(g, 'prop-launch-pad', 0, 0, { w: PAD.w, anchor: [0.5, 1] })) paperRect(g, -130, -60, 260, 60, { fill: C.greyLight, radius: 8 });
+      g.restore();
+      {
+        let ryv = RIVAL.ground - 92 * RIVAL.s;
+        const rxv = RIVAL.x - 8 * RIVAL.s + (rivalT < 0 && !ctx.reducedMotion ? Math.sin(t * 50) * 1.2 : 0);
+        if (rivalT >= 0) ryv -= ease.quadIn(clamp(rivalT / 0.9)) * 380 + Math.max(0, rivalT - 0.9) * 700;
+        if (ryv > -200) {
+          if (rivalT >= 0) drawFlame(g, rxv, ryv, 0, ROCKET_W * RIVAL.s, t);
+          drawRocket(g, rxv, ryv, 0, ROCKET_W * RIVAL.s, 1, false, t);
         }
-        if (rivalT >= 0) drawFlame(g, rxv, ryv, rrv, ROCKET_W * RIVAL.s, t);
-        drawRocket(g, rxv, ryv, rrv, ROCKET_W * RIVAL.s, 1, false, t);
+        if (rivalT > 0.5) sign(g, RIVAL.x, RIVAL.ground - 118, 'CHECKED: ?', { size: 24, fill: C.white, colour: C.navy, rotate: 0.04, alpha: clamp((rivalT - 0.5) / 0.2) });
       }
 
       // the duck pond (foreground right)
@@ -285,7 +307,7 @@ function create(ctx: MicrogameContext): Microgame {
       if (play) {
         const n = shown(countdown);
         const label = checks >= N ? 'READY' : held ? 'ON HOLD' : `LAUNCH IN ${n}`;
-        const pop = counting ? 1 + 0.08 * pulse(((countdown / grace) * 3) % 1) : 1;
+        const pop = counting && !ctx.reducedMotion ? 1 + 0.08 * pulse(((countdown / grace) * 3) % 1) : 1;
         g.save();
         g.translate(PAD.x - 4, 156);
         g.scale(pop, pop);
@@ -344,12 +366,29 @@ function create(ctx: MicrogameContext): Microgame {
       }
       g.restore();
 
+      // Otto at capability size, ticking the checklist while you hold (v3: too big to fit, so
+      // only its lower half shows, in front of the board's corner)
+      {
+        const o = OTTO_AT[ctx.ottoVersion - 1];
+        const i = Math.min(checks, N - 1);
+        const cell = cellPos(i);
+        const ticking = play && held && checks < N;
+        const wave = ctx.outcome === 'win' && ctx.gagTime > 0.3;
+        drawOtto(g, {
+          x: o.x, y: o.y, radius: o.r, version: ctx.ottoVersion, t, seed: 8, ground: null,
+          eye: ctx.outcome === 'lose' ? (ctx.gagTime > 1.2 ? 'sad' : 'wide') : wave || checks >= N ? 'happy' : 'dot',
+          lookAt: launched ? { x: rx, y: ry - 100 } : { x: BOARD.x, y: BOARD.bottom - 200 },
+          armL: ticking ? { to: { x: cell.x + 8 + Math.sin(t * 30) * 6, y: cell.y - 4 }, hand: 'point', size: Math.min(24, o.r * 0.32) }
+            : wave ? { to: { x: o.x - o.r * 1.2, y: o.y - o.r * 0.2 + Math.sin(t * 12) * 20 }, hand: 'palm', size: Math.min(28, o.r * 0.34) } : null,
+        });
+      }
+
       // the WAIT button
       const sq = 1 - btnPress.value * 0.22;
       const btnTop = BTN.bottom - BTN.w * (140 / 164);
       if (play && !held && !launched) {
         g.save();
-        g.globalAlpha = 0.3 + 0.25 * Math.sin(t * 10);
+        g.globalAlpha = 0.3 + 0.25 * pulseOf(ctx, t, 1.6, 0.6);
         g.strokeStyle = C.white;
         g.lineWidth = 8;
         g.beginPath();
@@ -365,7 +404,7 @@ function create(ctx: MicrogameContext): Microgame {
       text(g, label, BTN.x, BTN.bottom - 38, { size: done && held ? 36 : 30, colour: done && held ? C.green : C.white, outline: C.navy, outlineWidth: 6, maxWidth: 190 });
       if (done && held && play) {
         g.save();
-        g.globalAlpha = 0.5 + 0.5 * pulse((t * 3) % 1);
+        g.globalAlpha = 0.5 + 0.5 * pulseOf(ctx, t, 3, 1);
         g.strokeStyle = C.green;
         g.lineWidth = 7;
         g.beginPath();
@@ -389,6 +428,15 @@ function create(ctx: MicrogameContext): Microgame {
       for (const d of ducks) {
         if (d.y > 800) continue;
         if (!drawSprite(g, 'prop-duck', d.x, d.y, { w: 50, rotate: d.rot, anchor: [0.5, 0.5] })) paperCircle(g, d.x, d.y, 16, { fill: C.yellow });
+      }
+
+      // win: the checklist you can vouch for, held up high
+      if (banner.value > 0.02) {
+        g.save();
+        g.translate(BOARD.x, 140);
+        g.scale(banner.value, banner.value);
+        sign(g, 0, 0, autoLaunch ? 'ALL CHECKED · GO!' : `ALL ${N} CHECKED!`, { size: 40, fill: C.green, colour: C.navy, rotate: -0.04 });
+        g.restore();
       }
     },
 
@@ -443,25 +491,22 @@ function drawRocket(g: G, x: number, y: number, rot: number, w: number, squash: 
     g.lineTo(w * 0.2, -h * 0.1);
     g.fill();
   }
-  // Otto peeks out of the porthole
+  // the porthole: plain glass (Otto is outside, ticking the checklist). A happy rocket's glass
+  // catches a glint.
   const wy = -h * 0.585, wr = w * 0.15;
-  g.fillStyle = '#F6F3EA';
+  g.fillStyle = C.sky;
+  g.strokeStyle = C.navy;
+  g.lineWidth = Math.max(2, wr * 0.14);
   g.beginPath();
   g.arc(0, wy, wr, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = C.navy;
-  g.beginPath();
-  g.ellipse(0, wy, wr * 0.95, wr * 0.36, 0, 0, Math.PI * 2);
-  g.fill();
-  g.strokeStyle = C.cyan;
-  g.fillStyle = C.cyan;
-  g.lineWidth = Math.max(2, wr * 0.16);
+  g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,0.85)';
+  g.lineWidth = Math.max(2, wr * 0.18);
   g.lineCap = 'round';
   g.beginPath();
-  if (happy) g.arc(wr * 0.1, wy + wr * 0.12, wr * 0.22, Math.PI * 1.15, Math.PI * 1.85);
-  else g.arc(wr * 0.1 + Math.sin(t * 1.3) * wr * 0.12, wy, wr * 0.17, 0, Math.PI * 2);
-  if (happy) g.stroke();
-  else g.fill();
+  g.arc(0, wy, wr * 0.62, Math.PI * 1.1, Math.PI * (happy ? 1.65 : 1.4) + Math.sin(t) * 0.02);
+  g.stroke();
   g.restore();
 }
 
@@ -531,10 +576,11 @@ export const shipit: MicrogameDef = {
     id: 'shipit',
     number: '3.3',
     title: 'Ship It!',
-    verb: 'LET GO!',
+    verb: 'WAIT FOR IT!',
     act: 3,
     stamp: 'Slow is a skill',
-    lesson: 'The other team was rushing, so you rushed. Races make everyone skip the checks. Being able to slow down is a safety feature.',
+    lesson: 'The other team was rushing, so you rushed. Races push everyone to skip the checks. Being able to slow down is a safety feature.',
+    // TODO(merge): SIX-RACE replaces SIX-NOTBYITSELF once src/content/sources.ts has the key
     sources: ['A4A-RESTRAINT', 'SIX-NOTBYITSELF'],
     timeoutOutcome: 'lose',
     gagSeconds: 1.9,
