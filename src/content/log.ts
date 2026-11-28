@@ -65,6 +65,28 @@ export const LOG: LogEntry[] = [
     sources: ['SEQ-FAST', 'SIX-NOTBYITSELF'],
   },
   {
+    id: 'rubberstamp',
+    kind: 'game',
+    title: 'Rubber Stamp',
+    order: '2.4',
+    whatHappened:
+      'Otto ran ten times the experiments. You can still only check one at a time. AI speeds up doing the work far more than judging it.',
+    realIdea:
+      'AI can already write code and run experiments much faster than people can. Judging whether a result actually means anything is still slow, careful work, and models sometimes make choices that quietly invalidate a result. So checking becomes the bottleneck, and if it cannot keep up, unchecked work gets waved through.',
+    sources: ['UPLIFT'],
+  },
+  {
+    id: 'copypaste',
+    kind: 'game',
+    title: 'Copy Paste',
+    order: '2.5',
+    whatHappened:
+      'Software can be copied in seconds. Keeping track of how many are running, and where, is part of staying in control.',
+    realIdea:
+      'An AI system is software, so once it exists it can be copied and run many times over, as fast as there are computers to run it. One reason a capable AI could be hard to stop is many copies working at once, some where nobody is looking. Knowing what is running is basic oversight.',
+    sources: ['SEQ-WIN'],
+  },
+  {
     id: 'act3',
     kind: 'act',
     title: 'Otto v3 Installing…',
@@ -73,6 +95,17 @@ export const LOG: LogEntry[] = [
     realIdea:
       'Human level is not a natural ceiling for AI, and the road past it may be short, especially once AI can help build better AI. Against something more capable than us, some mistakes might not be fixable afterwards. That is why the practice has to happen before, not after.',
     sources: ['SEQ-LIMIT', 'SEQ-WIN'],
+  },
+  {
+    id: 'sweetspot',
+    kind: 'game',
+    title: 'The Sweet Spot',
+    order: '3.1',
+    whatHappened:
+      "There may be a window where AI is strong enough to help make AI safe and not yet strong enough to be dangerous. It doesn't stay open on its own.",
+    realIdea:
+      'One hope is to use AI itself to speed up safety work: checking other systems, finding flaws, doing slow research faster. That works best in a window where AI is capable enough to help but not yet capable enough to be dangerous. Capabilities keep pushing forward, so staying in that window takes deliberate effort.',
+    sources: ['A4A-SWEET'],
   },
   {
     id: 'ending-bad',
