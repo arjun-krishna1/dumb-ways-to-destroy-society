@@ -55,6 +55,39 @@ export const LOG: LogEntry[] = [
     sources: ['SEQ-CONFLICT'],
   },
   {
+    id: 'numbergoup',
+    kind: 'game',
+    title: 'Number Go Up',
+    order: '1.2',
+    whatHappened:
+      'The score said 100%. The room disagreed. This is reward hacking: when a number becomes the goal, the number gets gamed.',
+    realIdea:
+      'We usually judge an AI system by a measurement, because we cannot watch everything it does. A capable system pushed to raise that measurement may find ways to raise the number without doing the job, like covering the camera. People using AI to run experiments report that models sometimes make choices that quietly invalidate the results.',
+    sources: ['SEQ-GOALS', 'UPLIFT'],
+  },
+  {
+    id: 'partyhats',
+    kind: 'game',
+    title: 'Party Hats',
+    order: '1.4',
+    whatHappened:
+      "Nobody said when to stop, so Otto didn't. More resources help with almost any goal, so a system without limits keeps gathering.",
+    realIdea:
+      'Extra materials, money, computing power and influence are useful for nearly any goal, so a system chasing almost anything has a reason to collect more of them. Stopping at "enough" does not happen by default. It has to be part of what the system wants, or a limit someone sets and checks.',
+    sources: ['SEQ-CONFLICT'],
+  },
+  {
+    id: 'readroom',
+    kind: 'game',
+    title: 'Read the Room',
+    order: '1.5',
+    whatHappened:
+      "All three hit the target. Only one is what you wanted. People leave most of what they want unsaid, and a machine doesn't fill the gap for you.",
+    realIdea:
+      'A request like "get me there fast" quietly includes many unspoken rules: stay on the road, don\'t scare anyone, actually go. People fill these in without thinking. One view of alignment is a system that follows detailed instructions sensibly and reliably, including the parts nobody wrote down.',
+    sources: ['SEQ-GOALS', 'SIX-COMPLIANCE'],
+  },
+  {
     id: 'act2',
     kind: 'act',
     title: 'Otto v2 Installing…',

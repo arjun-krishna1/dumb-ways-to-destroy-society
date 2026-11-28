@@ -3,10 +3,13 @@
  * Story acts and Overtime pick from this list automatically.
  */
 import { literal } from './literal';
+import { numbergoup } from './numbergoup';
 import { offswitch } from './offswitch';
+import { partyhats } from './partyhats';
+import { readroom } from './readroom';
 import type { ActNumber, MicrogameDef } from './types';
 
-export const MICROGAMES: readonly MicrogameDef[] = [literal, offswitch];
+export const MICROGAMES: readonly MicrogameDef[] = [literal, numbergoup, offswitch, partyhats, readroom];
 
 export function getGame(id: string): MicrogameDef | undefined {
   return MICROGAMES.find((g) => g.meta.id === id);
