@@ -6,3 +6,4 @@ playtest/server-root/
 playtest/screens/
 .claude/worktrees/
 playtest/quick/
+playtest/last-run.log
