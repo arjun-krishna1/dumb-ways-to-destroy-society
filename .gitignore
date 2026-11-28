@@ -4,3 +4,5 @@ artifact/
 playtest/server-root/
 *.log
 playtest/screens/
+.claude/worktrees/
+playtest/quick/
