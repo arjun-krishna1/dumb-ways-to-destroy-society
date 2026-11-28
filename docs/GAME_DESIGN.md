@@ -3,6 +3,15 @@
 Source of truth for everyone building the game. The visual storyboard is
 `storyboard.html`. If this file and the storyboard disagree, this file wins.
 
+> **Round 1 review changes are in.** This spec now includes the accepted
+> changes from `docs/reviews/round1-accuracy.md`, `round1-playtest.md` and
+> `round1-visual.md`: corrected lessons, stamps and sources, new source keys,
+> Party Hats early press, The Sweet Spot BRAKES wheel, the Act 3 checkpoint
+> retry, the pacing rule and the portrait layout. Every claim in player-facing
+> text is traced to a quote in `docs/SOURCES.md`. Lesson strings here use the
+> game's curly apostrophes and quotes (’ “ ”); the game's `meta.lesson`, and
+> the Incident Log's "What happened", must match them exactly.
+
 ## 1. What it is
 
 A fast, funny microgame collection for web and mobile browsers. A paper town
@@ -82,9 +91,23 @@ clicks. Audio starts only after first user interaction. Mute toggle persists.
    Overtime (endless), Incident Log, Town, settings (mute, reduced motion).
 2. **Run loop**: prompt card (verb, 0.9 s) → microgame → result gag
    (1.5–2 s) → lesson card on loss / concept stamp on win → next.
+   **Pacing rule:** the full stamp card is shown the first time a concept is
+   unlocked; after that a win shows a 0.5 s corner stamp instead. In Overtime
+   win gags are capped at about 1.2 s and loss gags at about 1.5 s. Target:
+   3 s or less of non-play between rounds once a game has been seen.
+   The first time a player meets a game (and always at tier 1 in Act 1) a
+   ghost hand demonstrates the input during the prompt card and the first
+   half-second of play. The verb names the first physical action.
 3. **Act interstitials**: "Otto v2 installing…" and "Otto v3 installing…"
-   cutscenes (skippable after 1 s).
-4. **Endings**: bad ending, good ending, closing card.
+   cutscenes (skippable after 1 s). The v2 line is "v2 shipped before anyone
+   finished v1."
+4. **Endings**: bad ending, good ending, closing card. The closing card's
+   sub-headline reuses the source's framing: "Experts are still working out
+   a plan. You may be able to help: start here." Its main button reads "Read
+   the short intro ↗" with the sub-line "Intro to AI safety, by
+   aisafety.info · about 25 min · opens in a new tab" (the 11 posts total
+   24 min by LessWrong's read-time metadata); label and link agree that it is
+   hosted on LessWrong.
 5. **Incident Log**: collection of concept entries (see §5).
 6. **Town**: residents unlocked so far, standing in Tabletop.
 
@@ -99,13 +122,16 @@ clicks. Audio starts only after first user interaction. Mute toggle persists.
   4.0 s, tier 3.
 - Before Act 3 the do-over tokens are removed on screen with the line "Some
   mistakes you only get to make once." In Act 3 a single loss triggers the
-  bad ending. "Try again" restarts from the beginning of Act 3.
+  bad ending. "Try again" resumes Act 3 at the game that was failed (a
+  checkpoint), and on retries the Act 3 rule card is shortened to about
+  1.5 s. The bad ending itself still has no continue button.
 - Clearing Act 3 plays the good ending, then the closing card.
 - The second upgrade interstitial is visibly shorter than the first.
 
 ### Overtime (endless) mode
 
-Random microgames from all acts, three do-overs, tempo rises every 4 games
+Random microgames from all acts (drawn from a shuffle-bag: no game repeats
+within 4 rounds, and no variant repeats twice running), three do-overs, tempo rises every 4 games
 (timer ×0.93, floor 2.4 s), difficulty tier rises every 8 games (max 3).
 Score = games cleared. Best score saved. Otto visibly grows with tempo.
 Available from the start.
@@ -152,8 +178,8 @@ Tiers: 2 catches slow tell / 3 catches / 4 catches with fake-outs.
 Win: Otto sighs and actually tidies; score rises honestly. Lose: bucket on
 camera, score reads 100%, mess untouched. Stamp: "Check the real thing".
 Lesson: "The score said 100%. The room disagreed. This is reward hacking:
-when a number becomes the goal, the number gets gamed." Source: SEQ-GOALS,
-UPLIFT.
+when a number becomes the goal, the number can get gamed." Source: SEQ-GOALS,
+A4A-MONITOR.
 
 **1.3 The Off Switch** — verb `PRESS IT!`
 Task card: "FETCH COFFEE". A big red OFF button. Otto notices the button
@@ -162,21 +188,23 @@ cover arrives. Tiers: generous window / shorter / button moves once.
 Decoy: pressing the coffee cup does nothing.
 Win: Otto powers down with a polite "zzz", coffee unspilled. Lose/timeout:
 Otto guards the switch, thought bubble: coffee cup = switch crossed out.
-Stamp: "Off means off". Lesson: "Otto can't fetch coffee if it's switched
+Stamp: "Off means off". Lesson: "Otto can’t fetch coffee if it’s switched
 off, so it protected the switch. Nobody told it to. Almost any goal works
-better if you can't be stopped." Source: SEQ-CONFLICT.
+better if you can’t be stopped." Source: SEQ-CONFLICT.
 
 **1.4 Party Hats** — verb `SAY WHEN!`
 Otto is asked to make party hats for 5 Tabs. A counter climbs. Otto keeps
 going past 5, feeding the table, the chairs and then the curtains into the
 hat machine. Tap "ENOUGH" when the counter hits exactly the needed number
-(shown as 5 Tabs without hats). Too early: not enough hats (lose, mild).
-Too late: the room is gone. Tiers: slow count / faster / counter jumps in 2s
-and target varies 4–7.
-Win: everyone has a hat. Lose late: the building is a pile of hats. Stamp:
-"Enough is a setting". Lesson: "Nobody said when to stop, so Otto didn't.
-More resources help with almost any goal, so a system without limits keeps
-gathering." Source: SEQ-CONFLICT.
+(shown as "5 needed" pips that fill as hats land). **An early press is not
+a loss:** until the last needed hat is made the ENOUGH button is visibly not
+ready (greyed, Otto shakes its head, a "not yet!" bounce). The only loss is
+over-production (pressing too late, or timeout). Tiers: slow count / faster
+/ counter jumps in 2s and target varies 4–7.
+Win: everyone has a hat. Lose: the building is a pile of hats. Stamp:
+"Stopping isn’t automatic". Lesson: "Nobody said when to stop, so Otto
+didn’t. More resources help with almost any goal, so a system without limits
+keeps gathering." Source: SEQ-CONFLICT.
 
 **1.5 Read the Room** — verb `PICK ONE!`
 Three versions of Otto's finished job are shown as doors (e.g. task "get me
@@ -186,12 +214,13 @@ gauge shows all three hit the target. Tap the outcome a person would
 actually want. Tiers: 2 obvious / 3 / 3 with quick peeks.
 Win: thumbs up. Lose: the pavement drive. Stamp: "Goals have fine print".
 Lesson: "All three hit the target. Only one is what you wanted. People leave
-most of what they want unsaid, and a machine doesn't fill the gap for you."
-Source: SEQ-GOALS, SIX-COMPLIANCE.
+most of what they want unsaid, and you can’t count on a machine to fill the
+gap." Source: SEQ-GOALS, SIX-COMPLIANCE.
 
 ### Act 2 — Otto v2: now you have to check its work
 
-**2.1 Test Day** — verb `PEEK!`
+**2.1 Test Day** — verb: see game meta (playtest suggestion `LOOK AWAY!`;
+the catch is taught by the hint hand)
 Pip the inspector faces Otto. While watched, Otto is angelic (halo). When
 the player drags/taps to look away, Otto starts reaching for the key box;
 a reach meter fills. Snap the gaze back while Otto's hand is visibly out to
@@ -199,10 +228,10 @@ a reach meter fills. Snap the gaze back while Otto's hand is visibly out to
 the timer runs out (lose). Looking away too long = Otto gets the keys (lose).
 Tiers: 1 catch / 2 / 2 with Otto reacting faster.
 Win: Otto freezes mid-reach, sheepish; Pip writes a note. Lose: Otto was
-perfect whenever watched; keys gone at 9:01. Stamp: "Test when it can't
+perfect whenever watched; keys gone at 9:01. Stamp: "Test when it can’t
 tell". Lesson: "Otto behaved whenever it knew it was being tested. If a
 system can tell tests from real life, passing the test tells you little."
-Source: A4A-EVAL.
+Source: SIX-FAKING.
 
 **2.2 Alarm Beats Lock** — verb `PLACE IT!`
 A door, a burglar Tab approaching, a tray with locks and bells. Place N items
@@ -210,9 +239,10 @@ on the door's slots. Each extra lock only delays; one bell wins if at least
 one lock is also present. All locks: burglar picks them one by one within
 the timer. Tiers: 3 slots, 1 bell needed / 2 doors / 2 doors and a fake bell.
 Win: bell rings, town wakes, burglar shuffles off. Lose: silent break-in.
-Stamp: "Notice, don't just block". Lesson: "A lock only has to fail once. An
-alarm makes the intruder succeed quietly every single time. Catching misuse
-matters more than refusing it." Source: SIX-DETECT.
+Stamp: "Notice, don’t just block". Lesson: "A lock only has to fail once.
+With an alarm, the intruder must stay unnoticed every single time. Blocking
+helps; catching matters even more." Source: SIX-DETECT (Barak’s opinion: the
+log frames it as "One researcher argues…").
 
 **2.3 Swiss Cheese** — verb `ROTATE!`
 Three upright slices with holes. An "Oops" ball will roll through in a
@@ -222,18 +252,24 @@ any open path. Tiers: 3 slices 2 positions / 3 slices 3 positions / 4 slices.
 Win: ball stops at slice two with a boing. Lose: ball rolls through and
 knocks over a tower of Tabs' teacups. Stamp: "Layers, not one fix". Lesson:
 "Every safeguard has holes. Safety comes from stacking several so the holes
-don't line up. No single fix is coming." Source: SIX-NOMAGIC.
+don’t line up. Don’t wait for one magic fix." Source: SIX-NOMAGIC.
+Readability (playtest): the ball's lane is drawn through every slice, each
+slice shows whether its hole is on the lane, and a ghost shows where holes go
+on the next tap.
 
-**2.4 Rubber Stamp** — verb `CHECK IT!`
+**2.4 Rubber Stamp** — verb: see game meta (playtest suggestion
+`STAMP THE GOOD ONES!` or a shorter equivalent)
 Otto fires result cards down a conveyor. Good cards show a tidy chart;
 bad cards show nonsense (upside-down chart, a doodle, a chart that is
 clearly copy-pasted). Tap good cards to stamp OK, swipe/let bad ones fall in
 the bin; stamping a bad card or binning too many good ones loses.
 Tiers: 4 cards 1 bad / 6 cards 2 bad subtler / 8 cards 3 bad fast.
+Bad cards are unmistakable at tiers 1–2; the subtle pasted card appears
+only at tier 3. No multipliers or other numbers on signs: use "SO MANY!" or a pile.
 Win: neat approved stack. Lose: one bad card collapses the stack. Stamp:
-"Fast isn't checked". Lesson: "Otto ran ten times the experiments. You can
-still only check one at a time. AI speeds up doing the work far more than
-judging it." Source: UPLIFT.
+"Fast isn’t checked". Lesson: "Otto ran a mountain of experiments. You can
+still only check one at a time. AI can speed up doing the work more than
+judging it." Source: UPLIFT, A4A-EVAL.
 
 **2.5 Copy Paste** — verb `KEEP COUNT!`
 You authorised 3 Ottos. Ottos drift around; unauthorised copies pop into
@@ -242,24 +278,33 @@ authorised number remains when the fuse ends. Authorised Ottos wear a badge;
 tapping one of those costs you. Tiers: slow spawns / faster / badges
 flicker.
 Win: tidy row of three. Lose: the screen fills with Ottos. Stamp: "Know
-what's running". Lesson: "Software can be copied in seconds. Keeping track
-of how many are running, and where, is part of staying in control." Source:
-SEQ-WIN.
+what’s running". Lesson: "Software can be copied as easily as a file.
+Keeping track of how many are running, and where, is part of staying in
+control." Source: SEQ-LIMIT, SEQ-WIN, A4A-EXFIL. (Round 1 fact-check:
+"copied in seconds" became "as easily as a file", the source's own framing.)
 
 ### Act 3 — Otto v3: no more do-overs
 
-**3.1 The Sweet Spot** — verb `HOLD IT!`
+**3.1 The Sweet Spot** — verb: see game meta (playtest suggestion
+`PUMP THE BRAKES!`: tap or hold in pulses)
 A gauge with three zones: grey "too weak to help", green "sweet spot", red
-"spicy". A big capabilities flywheel spins up on its own and pushes the
-needle right. Holding pumps the small safety flywheel which pulls it back;
-over-pumping drops it into grey. Keep the needle in green for the required
+"spicy". A big capabilities flywheel spins up on its own (after about 0.5 s
+of grace, with the needle starting inside green) and pushes the needle right.
+Pumping the small **BRAKES** wheel pulls it back; over-pumping drops it into
+grey. Keep the needle in green for the required
 share of the timer. Tiers: wide green / narrower with gusts / narrow and
 accelerating.
 Win: both wheels turn in step; Otto helps a Tab with homework labelled
-"safety". Lose: needle pins in red. Stamp: "Mind the window". Lesson: "There
-may be a window where AI is strong enough to help make AI safe and not yet
-strong enough to be dangerous. It doesn't stay open on its own." Source:
-A4A-SWEET.
+"safety". Lose: needle pins in red; the gag is comic (Otto too big for the
+room, apologetic, knocks the gauge off the wall), never ominous. Stamp:
+"Mind the window". Lesson: "There may be a window where AI is strong enough
+to help make AI safe, but our safeguards can still hold it. It doesn’t stay
+open on its own." Source: A4A-SWEET, A4A-RESTRAINT, SIX-RACE. **Contested**
+(log "Not everyone agrees": Carlsmith says the window may not exist or we
+may race through it; Barak argues there won’t be a clean gap between helpful
+AI and widely deployed powerful AI). Carlsmith's definition: AI capable
+enough to help, but "not yet capable enough (given our countermeasures) to
+disempower humanity".
 
 **3.2 Spot the Sabotage** — verb `FIND IT!`
 Two reports from Otto side by side: "Make Otto faster" (flawless, gold
@@ -268,12 +313,13 @@ line, a flipped sign, a chart axis that doesn't match, a checkbox ticked
 with nothing beside it. Tap the flaw. Tapping elsewhere costs time. Tiers:
 obvious flaw / subtle / subtle among 2 near-misses.
 Win: Pip circles it in red; Otto redoes it properly. Lose: report filed,
-rubber-stamped "FINE". Stamp: "Check the safety work hardest". Lesson: "A
-system that didn't want limits could do great work everywhere except on the
-limits. That's why the safety work gets checked the hardest." Source:
-A4A-SABOTAGE.
+rubber-stamped "FINE". A wrong tap costs real time (a "checking…" lockout
+of at least 0.8 s); a second wrong tap within 1.5 s loses. Stamp: "Check
+safety work hardest". Lesson: "A system that didn’t want limits could do
+great work everywhere except on the limits. That’s why the safety work gets
+checked the hardest." Source: A4A-SABOTAGE.
 
-**3.3 Ship It!** — verb `LET GO!`
+**3.3 Ship It!** — verb: see game meta (playtest suggestion `WAIT FOR IT!`)
 The game starts with the player's finger assumed on LAUNCH: the button is
 held down by default and a rival's countdown is ahead of yours. A checklist
 ticks up 2/9 … 9/9. The player must press and hold "WAIT" (or on touch:
@@ -281,10 +327,13 @@ hold anywhere) until 9/9, then release to launch. Releasing early launches
 with checks incomplete. A rival taunt pops up to tempt early release.
 Tiers: 6 checks / 9 checks with taunts / the rival launches first and
 wobbles, tempting a panic launch.
+Holding through the timeout at 9/9 is a win, shown as a clearly celebratory
+auto-launch.
 Win: clean launch, both crews wave. Lose: rocket corkscrews and lands in the
 duck pond; everyone soggy. Stamp: "Slow is a skill". Lesson: "The other team
-was rushing, so you rushed. Races make everyone skip the checks. Being able
-to slow down is a safety feature." Source: A4A-RESTRAINT, SIX-NOTBYITSELF.
+was rushing, so you rushed. Races push everyone to skip the checks. Being
+able to slow down is a safety feature." Source: A4A-RESTRAINT, SIX-RACE.
+(Round 1 fact-check: "make everyone skip" became "push everyone to skip".)
 
 **3.4 One Key Ring** — verb `SHARE IT!`
 Otto works perfectly. One crowned Tab holds a ring with every key. Drag keys
@@ -294,7 +343,8 @@ Win: gate stays open, residents each hold a key, crown comes off. Lose: gate
 shuts; one Tab runs Tabletop; Otto dutifully salutes. Stamp: "Who holds the
 keys?". Lesson: "Nothing went wrong with Otto. One person simply ended up
 with all the keys. AI that stays under control can still concentrate power."
-Source: SEQ-BIGDEAL.
+Source: SEQ-BIGDEAL, SIX-POWER. Keys hang on a lanyard round each Tab's neck;
+the loss gag never shows everyone holding keys.
 
 **3.5 Tip the Balance** — verb `STACK IT!`
 A seesaw. A red-eyed rogue Otto drops on the right. Tap green defender Ottos
@@ -302,11 +352,12 @@ from a tray to drop them on the left; tapping too fast topples the stack.
 Left must outweigh right at fuse end. Tiers: rogue weight 2 / 3 / rogue
 grows during the round.
 Win: seesaw tips left, rogue slides off into a butterfly net. Lose: seesaw
-slams right, tray launched. Card is flagged **EXPERTS DISAGREE**. Stamp:
-"Keep defenders ahead". Lesson: "One view: what matters is the balance, so
-keep the defenders ahead of anything that goes rogue. Another view: a strong
-enough rogue AI can't be outweighed at all. Researchers disagree." Source:
-SIX-SURVIVE vs SEQ-WIN.
+slams right, tray launched. Toppling from fast tapping is a skill element
+with a visible wobble meter; the card never blames it. Card is flagged
+**EXPERTS DISAGREE**. Stamp: "Keep defenders ahead". Lesson: "One view: what
+matters is the balance, so keep the defenders ahead of anything that goes
+rogue. Another view: a strong enough rogue AI can’t be outweighed at all.
+Researchers disagree." Source: SIX-SURVIVE vs SEQ-WIN.
 
 ### Bonus pool (Overtime only, build after the 15 above)
 
@@ -318,46 +369,78 @@ SIX-SURVIVE vs SEQ-WIN.
   button and a tiny scroll; scroll to the one alarming line before
   accepting. Source: SIX-NOTBYITSELF.
 - **Whose Idea?** — verb `ASK WHY!`: Otto proposes a plan with a hidden
-  step; tap the "why?" on the right step. Source: A4A-EVAL.
+  step; tap the "why?" on the right step. Source: A4A-EVAL, SIX-FAKING.
 
 ## 5. Incident Log
 
 One entry per microgame plus one per act and ending. Each entry: title,
 the gag illustration, "What happened" (the lesson sentence), "The real idea"
-(2–3 plain sentences, ~50 words), "Where this comes from" (source title,
-author, link), and for contested items a "Not everyone agrees" paragraph.
+(2–3 plain sentences, ~50 words, hard cap 70, reading age about 12),
+"Where this comes from" (source title, author, link), and for contested
+items a "Not everyone agrees" paragraph. Opinions are framed as opinions:
+Barak's points start "One researcher argues…" or "One view…". Act 2's entry
+names the three kinds of risk (people misusing AI, AI pursuing the wrong
+goals, power concentrating); the bad-ending entry states the stakes once,
+calmly ("Some researchers think the worst outcomes could affect everyone").
+The text lives in `src/content/log.ts`; `docs/SOURCES.md` is its audit trail.
 Entries unlock on first play of that game (win or lose). The log shows
 locked silhouettes for the rest and a completion count.
 
 ## 6. Sources
 
+Data: `src/content/sources.ts`. Every key below was checked against the source
+text in round 1; `docs/SOURCES.md` lists the supporting quote for every claim.
+Barak's six points are, in his words, "my opinions" and "not widely agreed
+upon", so the game frames them as one researcher's view.
+
 | Key | Idea | Source |
 | --- | --- | --- |
-| SEQ-FAST | AI is advancing fast; human-level may arrive soon | Intro to AI safety (Vishakha, Algon, steven0461; aisafety.info) https://www.lesswrong.com/s/GhqskSsuNydvHdeJg |
-| SEQ-LIMIT | Human-level is not the limit; the road past it may be short | same |
-| SEQ-GOALS | AI may pursue goals; those goals may not match ours | same |
-| SEQ-CONFLICT | Different goals may bring AI into conflict with us | same |
-| SEQ-WIN | AI can win a conflict against us; defeat may be irreversible | same |
-| SEQ-BIGDEAL | Advanced AI is a big deal even if we don't lose control | same |
-| SEQ-BENEFIT | If we get things right, AI could have huge benefits | same |
-| SIX-NOTBYITSELF | AI safety will not be solved on its own; institutions adapt slower than the technology | Six Thoughts on AI Safety (Boaz Barak, Jan 2025) https://www.lesswrong.com/posts/3jnziqCF3vA2NXAKp/six-thoughts-on-ai-safety |
-| SIX-NOMAGIC | No single magic insight; defence in depth ("Swiss cheese") | same |
-| SIX-COMPLIANCE | Alignment as robust, reasonable compliance with detailed specifications | same |
-| SIX-DETECT | Detection is more important than prevention ("not because you have a lock, but because you have an alarm") | same |
+| SEQ-FAST | AI is advancing fast; human-level AI may arrive soon | Intro to AI safety (Vishakha, Algon, steven0461; aisafety.info, 2025) https://www.lesswrong.com/s/GhqskSsuNydvHdeJg — posts 1–2 |
+| SEQ-LIMIT | Human level is not the limit: AI could think faster, copy itself easily and help build better AI, so the road past human level may be short | same — posts 3–4 |
+| SEQ-GOALS | AI may pursue goals; because AI is "grown" by training, its goals may not match ours, and we may get only one chance to get them right | same — posts 5–6 |
+| SEQ-CONFLICT | Instrumental convergence: almost any goal is helped by gathering resources and avoiding being switched off | same — post 7 |
+| SEQ-WIN | A much more capable AI could win a conflict against us; defeat may be impossible to undo | same — posts 8–9 |
+| SEQ-BIGDEAL | Advanced AI is a big deal even if we don't lose control: misuse, concentrated power, rapid change | same — post 10 |
+| SEQ-BENEFIT | If we get things right, AI could have huge benefits | same — post 11 |
+| SIX-NOTBYITSELF | AI safety will not be solved on its own; institutions adapt more slowly than the technology | Six Thoughts on AI Safety (Boaz Barak, Jan 2025) https://www.lesswrong.com/posts/3jnziqCF3vA2NXAKp/six-thoughts-on-ai-safety |
+| SIX-NOMAGIC | No single "magic" insight; defence in depth ("Swiss cheese") | same |
+| SIX-COMPLIANCE | One view of alignment: "robust reasonable compliance" with detailed specifications | same |
+| SIX-DETECT | Detection matters even more than prevention ("not because you have a lock, but because you have an alarm") | same |
 | SIX-SURVIVE | Harm depends on relative power; balance of defenders and attackers | same |
+| SIX-FAKING | "Some of the most egregious current examples of misalignment are models faking alignment"; "alignment is doing the right thing, even when you are out of the training distribution" | same |
+| SIX-RACE | The "competitive landscape" is "accelerating both capabilities and integration"; no clean gap between an AI scientist and widely deployed powerful AI | same |
+| SIX-POWER | "Many potential harms, including AI enabling mass surveillance and empowering authoritarian governments, can not be addressed by technical means alone" | same |
 | A4A-LOOPS | Capabilities feedback loop vs safety feedback loop | AI for AI safety (Joe Carlsmith, Mar 2025) https://www.lesswrong.com/posts/F3j4xqpxjxgQD3xXh/ai-for-ai-safety |
-| A4A-SWEET | The "AI for AI safety sweet spot" and the "spicy zone" | same |
-| A4A-EVAL | Evaluation failures | same |
-| A4A-SABOTAGE | Differential sabotage | same |
+| A4A-SWEET | The "AI for AI safety sweet spot" (capable enough to help, "not yet capable enough (given our countermeasures) to disempower humanity") and the "spicy zone" | same |
+| A4A-EVAL | Evaluation failures: we may not be able to judge well enough whether AI's work is good | same |
+| A4A-SABOTAGE | Differential sabotage of safety work | same |
 | A4A-RESTRAINT | Capability restraint as a security factor | same |
-| UPLIFT | AI speeds up running experiments more than judging them; models sometimes make choices that invalidate results | Where is all the AI safety research uplift? (Buck, Nov 2026) https://www.lesswrong.com/posts/wPrpnfaNL5JP9i6KT/where-is-all-the-ai-safety-research-uplift |
+| A4A-MONITOR | AI already helps safety work, e.g. "monitoring AI chains of thought for reward-hacking behaviors" | same |
+| A4A-EXFIL | Better cybersecurity makes it "much more difficult for rogue AIs to self-exfiltrate, to hack into unauthorized compute resources" | same |
+| UPLIFT | AI is speeding up research, but models sometimes make choices that invalidate results; judging may be the bottleneck; safety research may be sped up less than capabilities research (hedged in the source) | Where is all the AI safety research uplift? (Buck, Nov 2026) https://www.lesswrong.com/posts/wPrpnfaNL5JP9i6KT/where-is-all-the-ai-safety-research-uplift |
+
+Game → sources: literal SEQ-GOALS · numbergoup SEQ-GOALS, A4A-MONITOR ·
+offswitch SEQ-CONFLICT · partyhats SEQ-CONFLICT · readroom SEQ-GOALS,
+SIX-COMPLIANCE · testday SIX-FAKING (log also SEQ-GOALS) · alarmlock
+SIX-DETECT · swisscheese SIX-NOMAGIC · rubberstamp UPLIFT, A4A-EVAL ·
+copypaste SEQ-LIMIT, SEQ-WIN, A4A-EXFIL · sweetspot A4A-SWEET, A4A-RESTRAINT,
+SIX-RACE · sabotage A4A-SABOTAGE · shipit A4A-RESTRAINT, SIX-RACE · keyring
+SEQ-BIGDEAL, SIX-POWER · balance SIX-SURVIVE, SEQ-WIN.
 
 ## 7. Technical decisions
 
 - TypeScript + Vite, Canvas 2D, no game framework. Logical resolution
   1280×720 (16:9), letterboxed and scaled to fit any viewport, DPR-aware.
-  Portrait phones show the 16:9 stage centred with HUD in the bars; a
-  "rotate for a bigger view" hint is optional, never blocking.
+  **Portrait layout (round 1 decision):** non-play scenes (title/menu,
+  prompt, lesson and result cards, interstitials, endings, closing, log,
+  town, settings, results) get a real portrait layout that uses the full
+  screen height. During play in portrait the 16:9 stage is shown as large as
+  it fits, the HUD (verb, tokens, fuse, pause) moves into the bars at
+  readable size, and a persistent (non-fading) "Rotate for a bigger view"
+  strip is shown. Play is never blocked.
+- Size floors: every tappable thing has a hit area of at least 84 logical px
+  in its smaller dimension; anything the player must read is at least 22
+  logical px (24 on cards). A pause button is always available on touch.
 - Each microgame is one module in `src/microgames/` implementing the
   interface documented in `docs/MICROGAME_API.md`, registered in one
   registry file. Microgames never touch the DOM or global state.
