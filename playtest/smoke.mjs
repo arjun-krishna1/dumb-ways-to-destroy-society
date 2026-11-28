@@ -145,6 +145,29 @@ if (games.some((g) => g.id === 'literal')) {
   const r = (await page.evaluate(() => window.__tuc.results())).at(-1);
   ok(r.id === 'literal', 'keyboard can place a chip in literal');
 }
+// testday: holding Space looks away, letting go peeks (a catch at tier 1 wins)
+if (games.some((g) => g.id === 'testday')) {
+  await page.evaluate(() => { window.__tuc.setTimeScale(1); window.__tuc.setAuto(null); window.__tuc.route('#g-testday-t1'); });
+  await waitFor(page, () => window.__tuc.state().phase === 'play' && window.__tuc.state().runPhase === 'play');
+  const n = await page.evaluate(() => window.__tuc.results().length);
+  await page.keyboard.down('Space');
+  await sleep(1700);
+  await page.keyboard.up('Space');
+  await waitFor(page, (k) => window.__tuc.results().length > k, n, 8000);
+  const r = (await page.evaluate(() => window.__tuc.results())).at(-1);
+  ok(r.id === 'testday' && r.outcome === 'win', `holding then releasing Space catches Otto in testday (got ${JSON.stringify(r)})`);
+}
+// swisscheese: Space turns the selected slice; one turn closes the path at tier 1
+if (games.some((g) => g.id === 'swisscheese')) {
+  await page.evaluate(() => { window.__tuc.setAuto(null); window.__tuc.route('#g-swisscheese-t1'); });
+  await waitFor(page, () => window.__tuc.state().phase === 'play' && window.__tuc.state().runPhase === 'play');
+  const n = await page.evaluate(() => window.__tuc.results().length);
+  await sleep(300);
+  await page.keyboard.press('Space');
+  await waitFor(page, (k) => window.__tuc.results().length > k, n, 10000);
+  const r = (await page.evaluate(() => window.__tuc.results())).at(-1);
+  ok(r.id === 'swisscheese' && r.outcome === 'win', `Space turns a slice in swisscheese (got ${JSON.stringify(r)})`);
+}
 await page.context().close();
 
 // ---------------------------------------------------------------- story playthrough
