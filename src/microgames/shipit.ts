@@ -580,8 +580,7 @@ export const shipit: MicrogameDef = {
     act: 3,
     stamp: 'Slow is a skill',
     lesson: 'The other team was rushing, so you rushed. Races push everyone to skip the checks. Being able to slow down is a safety feature.',
-    // TODO(merge): SIX-RACE replaces SIX-NOTBYITSELF once src/content/sources.ts has the key
-    sources: ['A4A-RESTRAINT', 'SIX-NOTBYITSELF'],
+    sources: ['A4A-RESTRAINT', 'SIX-RACE'],
     timeoutOutcome: 'lose',
     gagSeconds: 1.9,
     input: ['hold', 'release'],

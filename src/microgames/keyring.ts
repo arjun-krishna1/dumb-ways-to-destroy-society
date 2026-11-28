@@ -681,8 +681,7 @@ export const keyring: MicrogameDef = {
     act: 3,
     stamp: 'Who holds the keys?',
     lesson: 'Nothing went wrong with Otto. One person simply ended up with all the keys. AI that stays under control can still concentrate power.',
-    // TODO(merge): add 'SIX-POWER' once src/content/sources.ts has the key
-    sources: ['SEQ-BIGDEAL'],
+    sources: ['SEQ-BIGDEAL', 'SIX-POWER'],
     timeoutOutcome: 'lose',
     // one action per resident (plus the snatch at tier 3): a little longer than a reflex game,
     // never more than ×1.25

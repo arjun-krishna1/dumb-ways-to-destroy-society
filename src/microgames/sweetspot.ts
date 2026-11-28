@@ -645,8 +645,7 @@ export const sweetspot: MicrogameDef = {
     act: 3,
     stamp: 'Mind the window',
     lesson: 'There may be a window where AI is strong enough to help make AI safe, but our safeguards can still hold it. It doesn’t stay open on its own.',
-    // TODO(merge): add 'SIX-RACE' once src/content/sources.ts has the key
-    sources: ['A4A-SWEET', 'A4A-RESTRAINT'],
+    sources: ['A4A-SWEET', 'A4A-RESTRAINT', 'SIX-RACE'],
     timeoutOutcome: 'lose',
     contested: true,
     gagSeconds: 1.9,
