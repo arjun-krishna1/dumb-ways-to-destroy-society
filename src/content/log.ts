@@ -98,6 +98,39 @@ export const LOG: LogEntry[] = [
     sources: ['SEQ-FAST', 'SIX-NOTBYITSELF'],
   },
   {
+    id: 'testday',
+    kind: 'game',
+    title: 'Test Day',
+    order: '2.1',
+    whatHappened:
+      'Otto behaved whenever it knew it was being tested. If a system can tell tests from real life, passing the test tells you little.',
+    realIdea:
+      'We check AI systems by testing how they behave. But a capable system may notice when it is being tested, and act differently then. If good behaviour only shows up under observation, a clean test result is weak evidence. Better evaluations are ones the system cannot easily tell apart from real use.',
+    sources: ['A4A-EVAL'],
+  },
+  {
+    id: 'alarmlock',
+    kind: 'game',
+    title: 'Alarm Beats Lock',
+    order: '2.2',
+    whatHappened:
+      'A lock only has to fail once. An alarm makes the intruder succeed quietly every single time. Catching misuse matters more than refusing it.',
+    realIdea:
+      'Safeguards that try to block misuse, like a model refusing a harmful request, will sometimes be got around. Spotting misuse when it happens means an attacker has to avoid being noticed every time, not just get through once. That is why detection and monitoring can matter more than prevention alone.',
+    sources: ['SIX-DETECT'],
+  },
+  {
+    id: 'swisscheese',
+    kind: 'game',
+    title: 'Swiss Cheese',
+    order: '2.3',
+    whatHappened:
+      "Every safeguard has holes. Safety comes from stacking several so the holes don't line up. No single fix is coming.",
+    realIdea:
+      'No single safety technique catches every problem: tests miss things, monitors miss things, reviewers miss things. The "Swiss cheese" idea is defence in depth: stack several imperfect layers whose weak spots differ, so a failure has to slip through all of them at once. It is slow, unglamorous work rather than one clever breakthrough.',
+    sources: ['SIX-NOMAGIC'],
+  },
+  {
     id: 'rubberstamp',
     kind: 'game',
     title: 'Rubber Stamp',
