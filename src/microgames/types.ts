@@ -15,6 +15,18 @@ export type Tier = 1 | 2 | 3;
 export type ActNumber = 1 | 2 | 3;
 export type Phase = 'play' | 'gag' | 'done';
 export type ResolveCause = 'player' | 'timeout';
+/** Which run is playing the round: story acts, Overtime (compressed pacing) or practice (#g-<id>). */
+export type Pace = 'story' | 'overtime' | 'single';
+
+/** Where (stage coordinates) and when (ctx.time) the pointer was last released this round. */
+export interface ReleasePoint {
+  x: number;
+  y: number;
+  time: number;
+  /** The press had turned into a drag before it was released. */
+  dragged: boolean;
+  fromKey: boolean;
+}
 
 export interface MicrogameMeta {
   /** Stable kebab/lowercase id; used in URLs (#g-<id>) and the Incident Log. */
@@ -69,8 +81,30 @@ export interface MicrogameContext {
   readonly outcome: Outcome | null;
   /** Seconds since resolution (0 while playing). */
   readonly gagTime: number;
-  /** Length of the gag phase in seconds (already shortened for reduced motion). */
+  /**
+   * Length of the gag phase in GAME seconds (already shortened for reduced motion). In Overtime
+   * the harness plays long gags faster (see gagSpeed), so gagTime still runs 0 → gagDuration and
+   * timelines written against it stay in sync; the real duration is gagDuration / gagSpeed.
+   */
   readonly gagDuration: number;
+  /**
+   * Game-time speed-up of the gag (1 in Story; in Overtime up to ~1.6 so wins last ≤ 1.2 s and
+   * losses ≤ 1.5 s of real time). update(dt) already receives the scaled dt during the gag.
+   */
+  readonly gagSpeed: number;
+  /** 'story', 'overtime' or 'single' (practice). */
+  readonly pace: Pace;
+  /**
+   * The last pointer release this round (stage coords), or null. Resolve drops HERE, at the
+   * finger, not at a spring-lagged sprite position. Also on the 'up' / 'dragend' event itself.
+   */
+  readonly lastRelease: Readonly<ReleasePoint> | null;
+  /**
+   * Pick one of `count` scene variants for this round. Within a run the same game never gets
+   * the same index twice running, and every variant comes up before one repeats. Stable for
+   * the round (call it as often as you like with the same key). Deterministic from the seed.
+   */
+  pickVariant(key: string, count: number): number;
   /** Resolve the round. Idempotent; ignored outside the play phase. */
   win(): void;
   lose(): void;
@@ -98,6 +132,12 @@ export interface Microgame {
   onResolve?(outcome: Outcome, cause: ResolveCause): void;
   /** Override what a timeout means right now (defaults to meta.timeoutOutcome). */
   onTimeout?(): Outcome;
+  /**
+   * Optional: return true while a player action is still landing (an item flying to its slot
+   * after release). When the fuse runs out, the harness waits up to 0.5 s while this is true
+   * before judging the timeout, so the drop can resolve the round itself.
+   */
+  inFlight?(): boolean;
   /** Scripted player for automated playtests. Must reach `outcome` via pointer actions only. */
   bot(outcome: Outcome): BotScript;
 }

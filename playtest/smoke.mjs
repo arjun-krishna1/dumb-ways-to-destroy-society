@@ -4,7 +4,7 @@
 // presentation screen and state (gallery.mjs) and an offline render of the music (audio.mjs).
 // Screenshots go to playtest/screens/. Exits non-zero on any failure or console error.
 import { createRequire } from 'node:module';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { serve } from './serve.mjs';
 import { gallery } from './gallery.mjs';
 import { spawnSync } from 'node:child_process';
@@ -257,6 +257,75 @@ console.log('storage blocked / portrait');
   const noScroll = await m.evaluate(() => document.documentElement.scrollHeight <= innerHeight);
   ok(noScroll, 'portrait: no scroll');
   await m.context().close();
+}
+
+// ---------------------------------------------------------------- fresh load of every dev hash
+// Regression for playtest P1-6 (#act3 on a fresh page hung on a blank screen): load each hash in
+// a brand-new page and require a non-blank canvas that keeps changing and a live scene.
+console.log('fresh loads');
+{
+  const hashes = ['', '#story', '#act1', '#act2', '#act3', '#overtime', '#ending-good', '#ending-bad', '#closing', '#log', '#town', `#g-${games[0].id}`, `#g-${games.at(-1).id}-t3`];
+  for (const h of hashes) {
+    const p = await newPage({ tag: 'fresh' + h, hash: h });
+    await sleep(1500);
+    const a = await p.evaluate(() => ({ s: window.__tuc.state(), px: window.__tuc.pixels() }));
+    await sleep(900);
+    const b = await p.evaluate(() => ({ s: window.__tuc.state(), px: window.__tuc.pixels() }));
+    const name = h || '#title';
+    ok(a.s.scene && b.s.scene, `fresh ${name}: has a scene (${b.s.scene})`);
+    ok(b.px.distinct >= 8, `fresh ${name}: canvas is not blank (${b.px.distinct} colours)`);
+    // the Incident Log grid is legitimately still once it has settled
+    if (h !== '#log') ok(a.px.hash !== b.px.hash || JSON.stringify(a.s) !== JSON.stringify(b.s), `fresh ${name}: scene is progressing`);
+    if (h === '#act3') {
+      await waitFor(p, () => ['act3-rule', 'run'].includes(window.__tuc.scene()) && window.__tuc.scene() !== '', null, 6000).catch(() => {});
+      ok(['act3-rule', 'run'].includes(await p.evaluate(() => window.__tuc.scene())), 'fresh #act3 reaches the Act 3 rule card');
+    }
+    if (h === '#act2' || h === '#story') {
+      const ok2 = await p.waitForFunction(() => window.__tuc.state().game && window.__tuc.state().game !== '-', null, { timeout: 6000 }).then(() => true, () => false);
+      ok(ok2, `fresh ${name}: a microgame starts`);
+    }
+    await shot(p, `fresh-${name.slice(1)}`);
+    await p.context().close();
+  }
+}
+
+// ---------------------------------------------------------------- Overtime: 30 rounds, variety + pacing
+console.log('overtime 30 rounds');
+{
+  const p = await newPage({ tag: 'overtime30' });
+  const rounds = [];
+  let runs = 0;
+  while (rounds.length < 30 && runs < 6) {
+    runs++;
+    const start = await p.evaluate(() => window.__tuc.rounds().length);
+    await p.evaluate(() => { window.__tuc.setTimeScale(4); window.__tuc.setAuto('win'); window.__tuc.route('#overtime'); });
+    const need = 30 - rounds.length;
+    await p.waitForFunction(([s, n]) => window.__tuc.rounds().length - s >= n || window.__tuc.scene() === 'results-overtime', [start, need], { timeout: 240000, polling: 200 });
+    const got = (await p.evaluate((s) => window.__tuc.rounds().slice(s), start)).filter((r) => r.pace === 'overtime');
+    const ids = got.map((r) => r.id);
+    for (let i = 0; i + 1 < ids.length; i++) {
+      const win = ids.slice(i, i + 4);
+      ok(new Set(win).size === win.length, `overtime: no repeat within 4 rounds (${win.join(',')})`);
+    }
+    const firstBag = ids.slice(0, games.length);
+    if (ids.length >= games.length) ok(new Set(firstBag).size === games.length, `overtime: all ${games.length} games dealt before a repeat`);
+    rounds.push(...got);
+  }
+  ok(rounds.length >= 30, `overtime: played ${rounds.length} rounds`);
+  for (const r of rounds) {
+    ok(r.duration <= r.base * 1.25 + 1e-6, `overtime: ${r.id} fuse ${r.duration.toFixed(2)} ≤ base ${r.base.toFixed(2)} × 1.25`);
+    if (r.gagReal !== null) ok(r.gagReal <= (r.outcome === 'win' ? 1.2 : 1.5) + 1e-6, `overtime: ${r.id} ${r.outcome} gag ${r.gagReal.toFixed(2)} s within cap`);
+  }
+  const capped = [...new Set(rounds.filter((r) => r.scale > 1.25).map((r) => r.id))];
+  console.log(`  ${rounds.length} rounds; durationScale clamped for: ${capped.join(', ') || 'none'}`);
+  await p.context().close();
+}
+
+// ---------------------------------------------------------------- artifact: WebP only
+{
+  const packed = readFileSync('artifact/assets.js', 'utf8');
+  ok(!/data:image\/png/.test(packed) && !/data:image\/jpe?g/.test(packed), 'artifact contains no PNG/JPEG data URIs (WebP step ran)');
+  ok(packed.length < 2 * 1024 * 1024, `assets.js is under 2 MB (${(packed.length / 1024 / 1024).toFixed(2)} MB)`);
 }
 
 // ---------------------------------------------------------------- presentation screens (gallery.mjs)

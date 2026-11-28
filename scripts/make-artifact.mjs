@@ -3,6 +3,7 @@
 // artifact/game.js is a classic script, artifact/assets/** are the sprites + manifest.
 import { readFileSync, writeFileSync, readdirSync, rmSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const dir = 'artifact';
 if (!existsSync(join(dir, 'game.js'))) {
@@ -48,15 +49,46 @@ ${css.trim() || baseCss}
 <script src="game.js"></script>
 `;
 // Pack images into one script so the artifact is three files instead of a hundred.
+// Sprites and backdrops are re-encoded as WebP first (scripts/webp.py, Python PIL). The WebP
+// bytes are packed under the ORIGINAL .png/.jpg key, so the manifest, spriteUrl() and the dev
+// server (which serves public/ untouched) need no changes. Set TUC_NO_WEBP=1 to skip.
 const pack = {};
 const assetDir = join(dir, 'assets');
+const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 if (existsSync(assetDir)) {
+  const webp = new Map();
+  if (!process.env.TUC_NO_WEBP) {
+    const r = spawnSync('python3', ['-I', 'scripts/webp.py', assetDir], { encoding: 'utf8', maxBuffer: 64 << 20 });
+    if (r.status !== 0) {
+      console.error('WebP conversion failed (python3 with PIL WebP support is required; TUC_NO_WEBP=1 skips it):\n' + (r.stderr || r.error));
+      process.exit(1);
+    }
+    let before = 0, after = 0;
+    for (const line of r.stdout.split('\n').filter(Boolean)) {
+      const e = JSON.parse(line);
+      before += e.before;
+      after += e.after;
+      if (e.out !== e.src) webp.set(e.src.split('\\').join('/'), e.out);
+    }
+    console.log(`webp: images ${(before / 1024).toFixed(0)} KB → ${(after / 1024).toFixed(0)} KB (${webp.size} converted)`);
+  }
+  const converted = new Set(webp.values());
   for (const f of walk(assetDir)) {
-    const rel = f.slice(dir.length + 1).split('\\').join('/');
-    const mime = rel.endsWith('.png') ? 'image/png' : rel.endsWith('.jpg') ? 'image/jpeg' : rel.endsWith('.webp') ? 'image/webp' : null;
-    if (mime) pack[rel] = `data:${mime};base64,` + readFileSync(f).toString('base64');
+    const norm = f.split('\\').join('/');
+    if (converted.has(norm)) continue; // packed under its source key below
+    const rel = norm.slice(dir.length + 1);
+    const ext = rel.split('.').pop().toLowerCase();
+    if (!MIME[ext]) continue;
+    const src = webp.get(norm) ?? norm;
+    const mime = MIME[src.split('.').pop().toLowerCase()];
+    pack[rel] = `data:${mime};base64,` + readFileSync(src).toString('base64');
   }
   rmSync(assetDir, { recursive: true });
+}
+const pngUris = Object.entries(pack).filter(([, v]) => v.startsWith('data:image/png') || v.startsWith('data:image/jpeg'));
+if (pngUris.length && !process.env.TUC_NO_WEBP) {
+  console.error('assets.js still has PNG/JPEG data URIs: ' + pngUris.map(([k]) => k).join(', '));
+  process.exit(1);
 }
 writeFileSync(join(dir, 'assets.js'), 'window.__TUC_PACK=' + JSON.stringify(pack) + ';');
 writeFileSync(join(dir, 'index.html'), html);

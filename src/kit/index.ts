@@ -13,3 +13,4 @@ export type { Vec, Ease } from '../engine/tween';
 export { Timeline } from '../engine/timeline';
 export { W, H } from '../engine/stage';
 export * from './sprite';
+export * from './halo';

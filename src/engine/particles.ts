@@ -24,7 +24,17 @@ export interface BurstOptions { count?: number; power?: number; spread?: number;
 /** Paper confetti, puffs, sparks and stars. Owned by the run harness; microgames reach it via ctx.fx. */
 export class Particles {
   private list: Particle[] = [];
-  constructor(private rng: Rng) {}
+  /**
+   * `reduced` (optional): under reduced motion every burst is thinned out and calmed down here,
+   * centrally — confetti/scraps/sparks/stars to about a third, launch power ×0.6 — so games get
+   * "no floods" for free. Puffs (small, slow) are left alone.
+   */
+  constructor(private rng: Rng, private reduced: () => boolean = () => false) {}
+
+  private calm(n: number, power: number, k = 0.35): [number, number] {
+    if (!this.reduced()) return [n, power];
+    return [n > 0 ? Math.max(1, Math.round(n * k)) : 0, power * 0.6];
+  }
 
   get count(): number {
     return this.list.length;
@@ -42,7 +52,8 @@ export class Particles {
   /** Fluttering paper rectangles. `angle` is the launch direction in radians (default straight up). */
   confetti(x: number, y: number, o: BurstOptions = {}): void {
     const r = this.rng;
-    const n = o.count ?? 40, power = o.power ?? 620, spread = o.spread ?? 1.1, angle = o.angle ?? -Math.PI / 2;
+    const [n, power] = this.calm(o.count ?? 40, o.power ?? 620);
+    const spread = o.spread ?? 1.1, angle = o.angle ?? -Math.PI / 2;
     const cols = o.colours ?? CONFETTI;
     for (let i = 0; i < n; i++) {
       const a = angle + r.range(-spread, spread);
@@ -73,7 +84,7 @@ export class Particles {
   /** Little bright dashes, for clicks, snaps and fuses. */
   sparks(x: number, y: number, o: BurstOptions = {}): void {
     const r = this.rng;
-    const n = o.count ?? 10, power = o.power ?? 420;
+    const [n, power] = this.calm(o.count ?? 10, o.power ?? 420, 0.5);
     for (let i = 0; i < n; i++) {
       const a = (o.angle ?? -Math.PI / 2) + r.range(-(o.spread ?? Math.PI), o.spread ?? Math.PI);
       const sp = power * r.range(0.4, 1);
@@ -88,7 +99,7 @@ export class Particles {
   /** Paper stars that pop and spin — good for "ding" moments. */
   stars(x: number, y: number, o: BurstOptions = {}): void {
     const r = this.rng;
-    const n = o.count ?? 6, power = o.power ?? 300;
+    const [n, power] = this.calm(o.count ?? 6, o.power ?? 300, 0.5);
     for (let i = 0; i < n; i++) {
       const a = -Math.PI / 2 + ((i / Math.max(1, n - 1)) - 0.5) * 2.4 + r.range(-0.15, 0.15);
       const sp = power * r.range(0.7, 1);
@@ -103,7 +114,7 @@ export class Particles {
   /** Torn paper scraps that tumble down (mess, explosions of hats...). */
   scraps(x: number, y: number, o: BurstOptions = {}): void {
     const r = this.rng;
-    const n = o.count ?? 12, power = o.power ?? 380;
+    const [n, power] = this.calm(o.count ?? 12, o.power ?? 380);
     for (let i = 0; i < n; i++) {
       const a = (o.angle ?? -Math.PI / 2) + r.range(-(o.spread ?? 1.2), o.spread ?? 1.2);
       const sp = power * r.range(0.4, 1);

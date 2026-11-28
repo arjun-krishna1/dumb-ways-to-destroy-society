@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Overtime, Single, Story, type GameInfo, type Step } from '../src/flow/modes';
+import { GameBag, Overtime, Single, Story, type GameInfo, type Step } from '../src/flow/modes';
+import { Rng } from '../src/engine/rng';
 
 const act1Only: GameInfo[] = [{ id: 'a', act: 1 }, { id: 'b', act: 1 }];
 const full: GameInfo[] = [1, 2, 3].flatMap((act) => Array.from({ length: 6 }, (_, i) => ({ id: `g${act}${i}`, act: act as 1 | 2 | 3 })));
@@ -106,6 +107,108 @@ describe('Overtime', () => {
       n++;
     }
     expect(n).toBe(4);
+  });
+});
+
+describe('Act 3 checkpoint retry', () => {
+  it('a loss is still the bad ending; retryAct3FromCheckpoint resumes at the failed game, keeping cleared ones', () => {
+    const story = new Story(full, 8, { startAct: 3 });
+    expect(story.next()).toEqual({ kind: 'act3-rule' });
+    const order: string[] = [];
+    // clear two, lose the third
+    for (let k = 0; k < 3; k++) {
+      const s = story.next();
+      if (s.kind !== 'game') throw new Error('expected a game');
+      order.push(s.id);
+      story.report(s.id, k < 2 ? 'win' : 'lose');
+    }
+    expect(story.next()).toEqual({ kind: 'ending', which: 'bad' });
+    const scoreBefore = story.score;
+    const rest = story.retryAct3FromCheckpoint();
+    expect(rest[0]).toBe(order[2]);
+    expect(rest).toHaveLength(3);
+    expect(rest).not.toContain(order[0]);
+    expect(rest).not.toContain(order[1]);
+    expect(story.act3Cleared).toEqual(order.slice(0, 2));
+    expect(story.next()).toEqual({ kind: 'act3-rule', retry: true });
+    expect(story.tokens()).toEqual(['removed', 'removed', 'removed']);
+    const again = drain(story, () => 'win');
+    const games = again.filter((s): s is Step & { kind: 'game' } => s.kind === 'game');
+    expect(games.map((g) => g.id)).toEqual(rest);
+    expect(games[0].label).toBe('ACT 3 · 3/5');
+    expect(games.every((g) => g.act === 3 && g.tier === 3 && g.baseDuration === 4)).toBe(true);
+    expect(again.at(-1)).toEqual({ kind: 'ending', which: 'good' });
+    expect(story.score).toBe(scoreBefore + 3);
+    expect(story.act3Retries).toBe(1);
+  });
+
+  it('a second loss after a retry checkpoints again at the new failure', () => {
+    const story = new Story(full, 9);
+    let act3 = 0;
+    const steps = drain(story, (s) => (s.act === 3 && ++act3 === 2 ? 'lose' : 'win'));
+    expect(steps.at(-1)).toEqual({ kind: 'ending', which: 'bad' });
+    const first = story.retryAct3FromCheckpoint({ ruleCard: false });
+    expect(first).toHaveLength(4);
+    let n = 0;
+    const s2 = drain(story, () => (++n === 2 ? 'lose' : 'win'));
+    expect(s2.at(-1)).toEqual({ kind: 'ending', which: 'bad' });
+    const second = story.retryAct3FromCheckpoint();
+    expect(second).toEqual(first.slice(1));
+    expect(story.act3Cleared).toHaveLength(2);
+  });
+
+  it('the old restartAct3 still starts a fresh Act 3', () => {
+    const story = new Story(full, 10, { startAct: 3 });
+    drain(story, () => 'lose');
+    story.restartAct3();
+    const again = drain(story, () => 'win');
+    expect(again.filter((s) => s.kind === 'game')).toHaveLength(5);
+    expect(again.at(-1)).toEqual({ kind: 'ending', which: 'good' });
+  });
+
+  it('a retry with no recorded Act 3 loss falls back to a fresh Act 3', () => {
+    const story = new Story(full, 11, { startAct: 3 });
+    expect(story.retryAct3FromCheckpoint()).toHaveLength(5);
+    expect(story.next()).toEqual({ kind: 'act3-rule', retry: true });
+  });
+});
+
+describe('Overtime shuffle-bag', () => {
+  it('never repeats a game within 4 rounds and deals every game before any repeat', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const o = new Overtime(full, seed);
+      const ids: string[] = [];
+      for (let i = 0; i < 90; i++) {
+        const s = o.next();
+        if (s.kind !== 'game') throw new Error('ended');
+        ids.push(s.id);
+        o.report(s.id, 'win');
+      }
+      for (let i = 0; i < ids.length; i++) expect(new Set(ids.slice(i, i + 4)).size).toBe(Math.min(4, ids.length - i));
+      for (let b = 0; b + full.length <= ids.length; b += full.length) expect(new Set(ids.slice(b, b + full.length)).size).toBe(full.length);
+      expect(o.dealt).toEqual(ids);
+    }
+  });
+
+  it('copes with tiny pools', () => {
+    for (const n of [1, 2, 3, 4, 5]) {
+      const bag = new GameBag(Array.from({ length: n }, (_, i) => 'p' + i), new Rng(n));
+      const ids = Array.from({ length: 40 }, () => bag.next());
+      const w = Math.min(4, n);
+      for (let i = 0; i + w <= ids.length; i++) expect(new Set(ids.slice(i, i + w)).size).toBe(w);
+    }
+  });
+
+  it('is deterministic for a seed', () => {
+    const deal = () => {
+      const o = new Overtime(full, 77);
+      return Array.from({ length: 20 }, () => {
+        const s = o.next();
+        if (s.kind === 'game') o.report(s.id, 'win');
+        return s.kind === 'game' ? s.id + s.seed : '';
+      });
+    };
+    expect(deal()).toEqual(deal());
   });
 });
 

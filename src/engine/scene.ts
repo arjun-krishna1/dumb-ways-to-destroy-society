@@ -1,5 +1,5 @@
 import type { InputEvent, KeyName, RawType } from './input';
-import { H, W } from './stage';
+import { H, W, screenHints } from './stage';
 import { C } from '../kit/palette';
 import { hashNoise } from './rng';
 
@@ -42,8 +42,13 @@ export class SceneManager {
     if (!this.current || instant) {
       this.current?.exit?.();
       this.current = scene;
-      scene.enter?.();
+      this.nextScene = null;
+      // Settle the state BEFORE enter(): enter() may queue another go() (a fresh `#act3` load
+      // enters the run scene, which immediately goes to the Act 3 rule card). Resetting the
+      // mode afterwards used to cancel that queued transition and hang on a blank scene.
       this.mode = 'idle';
+      this.t = 0;
+      scene.enter?.();
       return;
     }
     this.nextScene = scene;
@@ -68,6 +73,7 @@ export class SceneManager {
   }
 
   draw(g: CanvasRenderingContext2D, alpha: number): void {
+    screenHints.bar = this.current?.bar ?? null;
     this.current?.draw(g, alpha);
     if (this.mode === 'idle') return;
     const p = Math.min(1, this.t / this.dur);

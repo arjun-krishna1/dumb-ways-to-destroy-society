@@ -4,6 +4,7 @@
  */
 import { Rng } from '../engine/rng';
 import type { TokenState } from '../kit/hud';
+import { VariantMemory, setActiveRun, type RunHints } from '../microgames/harness';
 import type { ActNumber, Outcome, Tier } from '../microgames/types';
 
 export interface GameInfo {
@@ -30,7 +31,8 @@ export interface GameStep {
 export type Step =
   | GameStep
   | { kind: 'interstitial'; version: 2 | 3 }
-  | { kind: 'act3-rule' }
+  /** `retry` is set when the rule card is shown again after a checkpoint retry (show it short). */
+  | { kind: 'act3-rule'; retry?: boolean }
   | { kind: 'ending'; which: 'good' | 'bad' }
   | { kind: 'results'; reason: 'tidy-up' | 'overtime' };
 
@@ -44,6 +46,45 @@ export interface RunMode {
   readonly played: string[];
   /** Otto's growth with tempo (Overtime). */
   ottoScale(): number;
+  /** Per-game variant bags for ctx.pickVariant, kept for the whole run (optional). */
+  readonly variants?: VariantMemory;
+}
+
+/** Each mode tells the harness its pacing and variant memory whenever it hands out a round. */
+function activate(pace: RunHints['pace'], variants: VariantMemory): void {
+  setActiveRun({ pace, variants });
+}
+
+/**
+ * Shuffle-bag for Overtime: every game comes up once before any repeats, and no game repeats
+ * within `window` consecutive rounds (4 → at least 3 other games in between) whenever the pool
+ * is big enough. Deterministic for a seed.
+ */
+export class GameBag {
+  private bag: string[] = [];
+  private recent: string[] = [];
+  constructor(private ids: readonly string[], private rng: Rng, private window = 4) {}
+
+  next(): string {
+    const ids = this.ids;
+    if (!ids.length) throw new Error('GameBag: no games');
+    const keep = Math.min(this.window - 1, ids.length - 1);
+    const recent = keep > 0 ? this.recent.slice(-keep) : [];
+    if (!this.bag.length) this.bag = this.rng.shuffle(ids);
+    let i = keep > 0 ? this.bag.findIndex((id) => !recent.includes(id)) : 0;
+    if (i < 0) {
+      // everything left in this bag was played too recently: start the next bag early
+      // (only happens with tiny pools); the leftovers go round again in it
+      const fresh = this.rng.shuffle(ids).filter((id) => !this.bag.includes(id));
+      this.bag.push(...fresh);
+      i = this.bag.findIndex((id) => !recent.includes(id));
+      if (i < 0) i = 0;
+    }
+    const id = this.bag.splice(i, 1)[0];
+    this.recent.push(id);
+    if (this.recent.length > 16) this.recent.shift();
+    return id;
+  }
 }
 
 export const RANKS = ['Spotless', 'Tidy', 'Mostly fine', 'Held together with tape'];
@@ -55,7 +96,7 @@ function tokenStates(left: number, max = 3): TokenState[] {
   return Array.from({ length: max }, (_, i) => (i < left ? 'full' : 'spent'));
 }
 
-type Entry = { type: 'game'; act: ActNumber; id: string; index: number; total: number } | { type: 'interstitial'; version: 2 | 3 } | { type: 'act3-rule' } | { type: 'good' };
+type Entry = { type: 'game'; act: ActNumber; id: string; index: number; total: number } | { type: 'interstitial'; version: 2 | 3 } | { type: 'act3-rule'; retry?: boolean } | { type: 'good' };
 
 export interface StoryOptions {
   startAct?: ActNumber;
@@ -78,12 +119,20 @@ export class Story implements RunMode {
   cleared: string[] = [];
   private pendingStop: Step | null = null;
   private act3Start = 0;
+  /** Script index of the Act 3 game that was just lost (the checkpoint), or -1. */
+  private act3Failed = -1;
+  /** Act 3 games cleared in this attempt chain (kept cleared across checkpoint retries). */
+  act3Cleared: string[] = [];
+  /** How many times Act 3 has been retried from the checkpoint. */
+  act3Retries = 0;
   /** The act currently being played (or last entered). */
   act: ActNumber = 1;
   finished = false;
+  readonly variants = new VariantMemory();
 
   constructor(private games: GameInfo[], seed: number, private opts: StoryOptions = {}) {
     this.rng = new Rng(seed);
+    activate('story', this.variants);
     const start = opts.startAct ?? 1;
     for (let a = start as number; a <= 3; a++) {
       const act = a as ActNumber;
@@ -129,15 +178,21 @@ export class Story implements RunMode {
     if (outcome === 'win') {
       this.score++;
       this.cleared.push(id);
+      if (this.act === 3) this.act3Cleared.push(id);
       return;
     }
     this.losses++;
-    if (this.act === 3) this.pendingStop = { kind: 'ending', which: 'bad' };
+    if (this.act === 3) {
+      this.pendingStop = { kind: 'ending', which: 'bad' };
+      const e = this.script[this.i];
+      if (e && e.type === 'game' && e.act === 3) this.act3Failed = this.i;
+    }
     else if (this.doOvers > 0) this.doOvers--;
     else this.pendingStop = { kind: 'results', reason: 'tidy-up' };
   }
 
   next(): Step {
+    activate('story', this.variants);
     if (this.pendingStop) {
       const s = this.pendingStop;
       this.pendingStop = null;
@@ -153,7 +208,7 @@ export class Story implements RunMode {
     if (e.type === 'act3-rule') {
       this.act = 3;
       this.doOvers = 0;
-      return { kind: 'act3-rule' };
+      return e.retry ? { kind: 'act3-rule', retry: true } : { kind: 'act3-rule' };
     }
     this.act = e.act;
     if (e.act === 3) this.doOvers = 0;
@@ -163,7 +218,7 @@ export class Story implements RunMode {
     };
   }
 
-  /** "Try again" after the bad ending: a fresh Act 3. */
+  /** "Try again" after the bad ending: a fresh Act 3 (new games, nothing kept). Kept for compatibility. */
   restartAct3(): void {
     this.script = [...this.script.slice(0, this.act3Start), ...this.actGames(3), { type: 'good' }];
     this.i = this.act3Start - 1;
@@ -171,6 +226,48 @@ export class Story implements RunMode {
     this.doOvers = 0;
     this.pendingStop = null;
     this.finished = false;
+    this.act3Failed = -1;
+    this.act3Cleared = [];
+  }
+
+  /**
+   * "Try again" after the bad ending (playtest P0-5): resume Act 3 AT THE GAME THAT WAS LOST.
+   * Games already cleared in Act 3 stay cleared (and keep their score); the failed game comes
+   * back with a fresh seed, followed by the ones not yet played, then the good ending. A loss
+   * still triggers the bad ending. The next step is the Act 3 rule card with `retry: true`
+   * (the flow shows it short) unless `ruleCard` is false. Returns the ids still to play.
+   */
+  retryAct3FromCheckpoint(opts: { ruleCard?: boolean } = {}): string[] {
+    const failed = this.act3Failed;
+    const e = this.script[failed];
+    if (failed < this.act3Start || !e || e.type !== 'game') {
+      // no Act 3 loss on record (e.g. retry offered from elsewhere): start Act 3 afresh
+      this.restartAct3();
+      if (opts.ruleCard !== false) {
+        this.script.splice(this.act3Start, 0, { type: 'act3-rule', retry: true });
+        this.i = this.act3Start - 1;
+      }
+      this.act3Retries++;
+      return this.remainingAct3();
+    }
+    const rest = this.script.slice(failed).filter((x) => x.type === 'game' || x.type === 'good');
+    const head = this.script.slice(0, failed);
+    const rule: Entry[] = opts.ruleCard === false ? [] : [{ type: 'act3-rule', retry: true }];
+    this.script = [...head, ...rule, ...rest];
+    if (this.script.at(-1)?.type !== 'good') this.script.push({ type: 'good' });
+    this.i = failed - 1;
+    this.act = 3;
+    this.doOvers = 0;
+    this.pendingStop = null;
+    this.finished = false;
+    this.act3Failed = -1;
+    this.act3Retries++;
+    return this.remainingAct3();
+  }
+
+  /** Act 3 game ids still to play from the current position. */
+  remainingAct3(): string[] {
+    return this.script.slice(this.i + 1).flatMap((e) => (e.type === 'game' && e.act === 3 ? [e.id] : []));
   }
 
   /** Rank awarded for clearing the story: 0 (best) to 3. */
@@ -190,11 +287,16 @@ export class Overtime implements RunMode {
   score = 0;
   doOvers = 3;
   played: string[] = [];
-  private last = '';
   private over = false;
+  private bag: GameBag | null;
+  readonly variants = new VariantMemory();
+  /** Game ids in the order they were dealt (for tests and the playtest's no-repeat check). */
+  readonly dealt: string[] = [];
 
-  constructor(private games: GameInfo[], seed: number) {
+  constructor(games: GameInfo[], seed: number) {
     this.rng = new Rng(seed);
+    this.bag = games.length ? new GameBag(games.map((g) => g.id), this.rng.fork('bag')) : null;
+    activate('overtime', this.variants);
   }
 
   /** Timer ×0.93 every 4 games, floor 2.4 s. */
@@ -224,14 +326,15 @@ export class Overtime implements RunMode {
   }
 
   next(): Step {
+    activate('overtime', this.variants);
     if (this.over) return { kind: 'results', reason: 'overtime' };
-    const pool = this.games.length > 1 ? this.games.filter((g) => g.id !== this.last) : this.games;
-    const pick = this.rng.pick(pool);
-    this.last = pick.id;
+    if (!this.bag) throw new Error('Overtime: no games registered');
+    const id = this.bag.next();
+    this.dealt.push(id);
     const tier = this.tier();
     const timer = this.timer();
     return {
-      kind: 'game', id: pick.id, tier, baseDuration: timer, tempo: ACT_TIMER[1] / timer, act: tier, ottoVersion: tier,
+      kind: 'game', id, tier, baseDuration: timer, tempo: ACT_TIMER[1] / timer, act: tier, ottoVersion: tier,
       seed: this.rng.int(1, 2 ** 31 - 1), index: this.playedCount + 1, total: 0, label: `OVERTIME · ${this.score}`,
     };
   }
@@ -244,8 +347,10 @@ export class Single implements RunMode {
   score = 0;
   played: string[] = [];
   private n = 0;
+  readonly variants = new VariantMemory();
   constructor(private id: string, private tierN: Tier, seed: number) {
     this.rng = new Rng(seed);
+    activate('single', this.variants);
   }
   tokens(): TokenState[] {
     return tokenStates(3);
@@ -258,6 +363,7 @@ export class Single implements RunMode {
     if (outcome === 'win') this.score++;
   }
   next(): Step {
+    activate('single', this.variants);
     this.n++;
     const act = this.tierN as ActNumber;
     return {
